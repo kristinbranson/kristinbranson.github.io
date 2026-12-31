@@ -268,6 +268,7 @@ D. J. Im, N. Verma, K. Branson
 
 arXiv 1811.01247, 2018
 
+- [HTML](https://kristinbranson.github.io/papers/2018-im-stochastic-neighbor-embedding-under-f.html)
 - [PDF](https://kristinbranson.github.io/papers/2018-im-stochastic-neighbor-embedding-under-f.pdf)
 - [Publication page](https://doi.org/10.48550/arXiv.1811.01247)
 - [Code](https://github.com/jiwoongim/ft-SNE)
@@ -437,6 +438,7 @@ M. Kabra, A. Robie, K. Branson
 
 Computer Vision and Pattern Recognition, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-kabra-understanding-classifier-errors-by-examining.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-kabra-understanding-classifier-errors-by-examining.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2015-kabra-understanding-classifier-errors-by-examining-supplement.pdf)
 - [Publication page](https://openaccess.thecvf.com/content_cvpr_2015/papers/Kabra_Understanding_Classifier_Errors_2015_CVPR_paper.pdf)

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastic neighbor embedding under f-divergences</title>
+<meta name="citation_title" content="Stochastic neighbor embedding under f-divergences">
+<meta name="citation_author" content="D. J. Im">
+<meta name="citation_author" content="N. Verma">
+<meta name="citation_author" content="K. Branson">
+<meta name="citation_publication_date" content="2018">
+<meta name="citation_pdf_url" content="https://kristinbranson.github.io/papers/2018-im-stochastic-neighbor-embedding-under-f.pdf">
+<link rel="canonical" href="https://kristinbranson.github.io/papers/2018-im-stochastic-neighbor-embedding-under-f.html">
+<link rel="alternate" type="application/pdf" href="2018-im-stochastic-neighbor-embedding-under-f.pdf" title="PDF">
+<link rel="icon" href="../pictures/favicon.svg?v=dddfd0be" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=5d079492">
+<link rel="stylesheet" href="../katex/katex.css?v=43459d51">
+</head>
+<body>
+<main class="paper">
+<p><a href="../publications.html#2018-im-stochastic-neighbor-embedding-under-f">Branson Lab publications</a></p>
+<h1>Stochastic neighbor embedding under f-divergences</h1>
+<p class="where">Daniel Jiwoong Im<sup>1,2</sup>, Nakul Verma<sup>1,3</sup>, and Kristin Branson<sup>1</sup>. <sup>1</sup>Janelia Research Campus, HHMI, Virginia; <sup>2</sup>AIFounded Inc., Toronto; <sup>3</sup>Columbia University, New York. November 6, 2018</p>
+<p class="venue">arXiv 1811.01247, 2018</p>
+<p class="files"><a class="file main" href="2018-im-stochastic-neighbor-embedding-under-f.pdf">PDF <span>(8.6 MB)</span></a><a class="link" href="https://doi.org/10.48550/arXiv.1811.01247">Publication page</a><a class="link" href="https://github.com/jiwoongim/ft-SNE">Code</a></p>
+<p class="venue">This is an HTML version of the paper. The PDF is the official version.</p>
+<h2>Abstract</h2>
+<p>The \(t\)-distributed Stochastic Neighbor Embedding (\(t\)-SNE) is a powerful and popular method for visualizing high-dimensional data. It minimizes the Kullback-Leibler (KL) divergence between the original and embedded data distributions. In this work, we propose extending this method to other \(f\)-divergences. We analytically and empirically evaluate the types of latent structure—manifold, cluster, and hierarchical—that are well-captured using both the original KL-divergence as well as the proposed \(f\)-divergence generalization, and find that different divergences perform better for different types of structure.</p>
+<p>A common concern with \(t\)-SNE criterion is that it is optimized using gradient descent, and can become stuck in poor local minima. We propose optimizing the \(f\)-divergence based loss criteria by minimizing a variational bound. This typically performs better than optimizing the primal form, and our experiments show that it can improve upon the embedding results obtained from the original \(t\)-SNE criterion as well.</p>
+<h2>1 Introduction</h2>
+<p>A key aspect of exploratory data analysis is to study two-dimensional visualizations of the given high-dimensional input data. In order to gain insights about the data, one hopes that such visualizations faithfully depict salient structures that may be present in the input. \(t\)-distributed Stochastic Neighbor Embedding (\(t\)-SNE) introduced by <a href="#r19">van der Maaten and Hinton [19]</a> is a prominent and popular visualization technique that has been applied successfully in several application domains [<a href="#r1">1</a>, <a href="#r5">5</a>, <a href="#r6">6</a>, <a href="#r7">7</a>, <a href="#r8">8</a>, <a href="#r13">13</a>].</p>
+<p>Arguably, alongside PCA, \(t\)-SNE has now become the de facto method of choice used by practitioners for 2D visualizations to study and unravel the structure present in data. Despite its immense popularity, very little work has been done to systematically understand the power and limitations of the \(t\)-SNE method, and the quality of visualizations that it produces. Only recently researchers showed that if the high-dimensional input data does contain prominent clusters then the 2D \(t\)-SNE visualization will be able to successfully capture the cluster structure [<a href="#r12">12</a>, <a href="#r3">3</a>]. While these results are a promising start, a more fundamental question remains unanswered:</p>
+<p><i>what kinds of intrinsic structures can a \(t\)-SNE visualization reveal?</i></p>
+<p>Intrinsic structure in data can take many forms. While clusters are a common structure to study, there may be several other important structures such as manifold, sparse or hierarchical structures that are present in the data as well. How does the \(t\)-SNE optimization criterion fare at discovering these other structures?</p>
+<p>Here we take a largely experimental approach to answer this question. Perhaps not surprisingly, minimizing \(t\)-SNE’s KL-divergence criterion is <i>not</i> sufficient to discover all these important types of structure. We adopt the neighborhood-centric precision-recall analysis proposed by <a href="#r20">Venna et al. [20]</a>, which showed that KL-divergence maximizes recall at the expense of precision. We show that this is geared specifically towards revealing cluster structure and performs rather poorly when it comes to finding manifold or hierarchical structure. In order to discover these other types of structure effectively, one needs a better balance between precision and recall, and we show that this can be achieved by minimizing \(f\)-divergences other than the KL-divergence.</p>
+<p>We prescribe that data scientists create and explore low-dimensional visualizations of their data corresponding to several different \(f\)-divergences, each of which is geared toward different types of structure. To this end, we provide efficient code for finding \(t\)-SNE embeddings based on five different \(f\)-divergences (Footnote: The code is available at <a href="https://github.com/jiwoongim/ft-SNE">github.com/jiwoongim/ft-SNE</a>.). Users can even provide their own specific instantiation of an \(f\)-divergence, if needed. Our code can optimize either the standard criterion, or a variational lower bound based on convex conjugate of the \(f\)-divergence. Empirically, we found that minimizing this dual variational form was computationally more efficient and produced better quality embeddings, even for the standard case of KL-divergence. To our knowledge, this is the first work that explicitly compares the optimization of both the primal and dual form of \(f\)-divergences, which would be of independent interest to the reader.</p>
+<figure id="t1"><table><thead>
+<tr><th>\(D_{f}(P\|Q)\)</th><th>\(f(t)\)</th><th>\(ft\)-SNE objective</th><th>Emphasis</th></tr>
+</thead>
+<tbody>
+<tr><td>Kullback-Leibler (KL)</td><td>\(t\log t\)</td><td>\(\sum p_{ij}\left(\log\frac{p_{ij}}{q_{ij}}\right)\)</td><td>Local</td></tr>
+<tr><td>Chi-square (\(\mathcal{X}^{2}\) or CH)</td><td>\((t-1)^{2}\)</td><td>\(\sum\frac{(p_{ij}-q_{ij})^{2}}{q_{ij}}\)</td><td>Local</td></tr>
+<tr><td>Reverse-KL (RKL)</td><td>\(-\log t\)</td><td>\(\sum q_{ij}\left(\log\frac{q_{ij}}{p_{ij}}\right)\)</td><td>Global</td></tr>
+<tr><td>Jensen-Shannon (JS)</td><td>\((t+1)\log\frac{2}{(t+1)}+t\log t\)</td><td>\(\frac{1}{2}(\textrm{KL}(p_{ij}\|\frac{p_{ij}+q_{ij}}{2})+\textrm{KL}(q_{ij}|\frac{p_{ij}+q_{ij}}{2}))\)</td><td>Both</td></tr>
+<tr><td>Hellinger distance (HL)</td><td>\((\sqrt{t}-1)^{2}\)</td><td>\(\sum(\sqrt{p_{ij}}-\sqrt{q_{ij}})^{2}\)</td><td>Both</td></tr>
+</tbody></table><figcaption><b>Table 1.</b> A list of commonly used \(f\)-divergences (along with their generating function) and their corresponsing \(t\)-SNE objective (which we refer to as \(ft\)-SNE). The last column describes what kind of distance relationship gets emphasized by different choices of \(f\)-divergence.</figcaption></figure>
+<h2>2 Stochastic Neighbor Embedding for Low-Dimensional Visualizations</h2>
+<p>Given a set of \(m\) high-dimensional datapoints \(x_{1},\ldots,x_{m}\in\mathbb{R}^{D}\), the goal of Stochastic Neighbor Embedding (SNE) is to represent these datapoints in one- two- or three-dimensions in a way that faithfully captures important intrinsic structure that may be present in the given input. It aims to achieve this by first modelling neighboring pairs of points based on distance in the original, high-dimensional space. Then, SNE aims to find a low-dimensional representation of the input datapoints whose pairwise similarities induce a probability distribution that is as <i>close</i> to the original probability distribution as possible. More specifically, SNE computes \(p_{ij}\), the probability of selecting a pair of neighboring points \(i\) and \(j\), as</p>
+<p class="equation">\[p_{ij}=\frac{p_{i|j}+p_{j|i}}{2m},\]</p>
+<p>where \(p_{j|i}\) and \(p_{i|j}\) represent the probability that \(j\) is \(i\)’s neighbor and \(i\) is \(j\)’s neighbor, respectively. These are modeled as</p>
+<p class="equation">\[p_{j|i}:=\frac{\exp\left(-\|x_{i}-x_{j}\|^{2}/2\sigma^{2}_{i}\right)}{\sum_{k\neq i}\exp\left(-\|x_{i}-x_{k}\|^{2}/2\sigma^{2}_{i}\right)}.\]</p>
+<p>The parameters \(\sigma_{i}\) control the effective neighborhood size for the individual datapoints \(x_{i}\). In practical implementations the neighborhood sizes are controlled by the so-called <i>perplexity</i> parameter, which can be interpreted as the effective number of neighbors for a given datapoint and is proportional to the neighborhood size [<a href="#r19">19</a>].</p>
+<p>The pairwise similarities between the corresponding low-dimensional datapoints \(y_{1},\ldots,y_{m}\in\mathbb{R}^{d}\) (where \(d=1,2\) or \(3\) typically), are modelled as Student’s \(t\)-distribution</p>
+<p class="equation">\[q_{ij}:=\frac{(1+\|y_{i}-y_{j}\|^{2})^{-1}}{\sum_{k\neq i}(1+\|y_{i}-y_{k}\|^{2})^{-1}}.\]</p>
+<p>The choice of a heavy-tailed \(t\)-distribution to model the low-D similarities is deliberate and is key to circumvent the so-called <i>crowding problem</i> [<a href="#r19">19</a>], hence the name \(t\)-SNE.</p>
+<p>The locations of the mapped \(y_{i}\)’s are determined by minimizing the discrepancy between the original high-D pairwise similarity distribution \(P=(p_{ij})\) and the corresponding low-D distribution \(Q=(q_{ij})\). \(t\)-SNE prescribes minimizing the KL-divergence (\(D_{\textrm{KL}}\)) between distributions \(P\) and \(Q\) to find an optimal configuration of the mapped points</p>
+<p class="equation">\[J_{\textrm{KL}}(y_{1},\ldots,y_{m}):=D_{\textrm{KL}}(P||Q)=\sum_{i\neq j}p_{ij}\log\frac{p_{ij}}{q_{ij}}.\]</p>
+<p>While it is reasonable to use KL-divergence to compare the pairwise distributions \(P\) and \(Q\), there is no compelling reason why it should be preferred over other measures. In fact we will demonstrate that using KL-divergence is restrictive for some types of structure discovery, and one should explore other divergence-based measures as well to gain a wholistic understanding of the input data.</p>
+<figure id="f1"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-1.jpg" width="1123" height="402" alt="Figure 1: panels (a) KL, (b) RKL, (c) JS, (d) CH, (e) HL"><figcaption><b>Figure 1.</b> Top: \(f\)-divergence loss. Bottom: gradient of \(f\)-divergence. The color limit represents the magnitude of \(f\)-divergence (resp. gradient of \(f\)-divergence) of \(p_{ij}\) and \(q_{ij}\).</figcaption></figure>
+<h2>3 \(f\)-Divergence-based Stochastic Neighbor Embedding</h2>
+<p>KL-divergence is a special case of a broader class of divergences called \(f\)-divergences. A few popular special cases of \(f\)-divergences include the reverse KL divergence, Jenson-Shannon divergence, Hellinger distance (HL), total variation distance and \(\chi^{2}\)-divergence. Of course, each instantiation compares discrepancy between the distributions differently [<a href="#r16">16</a>] and it would be instructive to study what effects, if any, do these other divergences have on low-D visualizations of a given input. Formally \(f\)-divergence between two distributions \(P\) and \(Q\) (over the same measurable space \(\Omega\)) is defined as</p>
+<p class="equation">\[D_{f}(P||Q):=\int_{\Omega}f\left(\frac{P(x)}{Q(x)}\right)dQ(x),\]</p>
+<p>where \(f\) is a convex function such that \(f(1)=0\). Intuitively, \(f\)-divergence tells us the average odds-ratio between \(P\) and \(Q\) weighted by the function \(f\). For the \(t\)-SNE objective, the generic form of \(f\)-divergence simplifies to</p>
+<p class="equation">\[J_{f}(y_{1},\ldots,y_{m}):=D_{f}(P||Q)=\sum_{i\neq j}q_{ij}f\left(\frac{p_{ij}}{q_{ij}}\right). \tag{1}\]</p>
+<p>Table <a href="#t1">1</a> shows a list of common instantiations of \(f\)-divergences and their corresponding \(t\)-SNE objectives, which we shall call \(ft\)-SNE.</p>
+<p>Obviously, one expects different optimization objectives (i.e. different choices of \(f\)) to produce different results. A more significant question is whether these differences have any significant qualitative effects on types of structure discovery.</p>
+<p>An indication towards why the choice of \(f\) might affect the type of structure revealed is to notice that \(f\)-divergences are typically asymmetric, and penalize the ratio \(p_{ij}/q_{ij}\) (cf. Eq. 1) differently. KL-SNE (i.e. \(f\) taken as KL-divergence, cf. Table <a href="#t1">1</a>) for instance penalizes pairs of nearby points in the original space getting mapped far away in the embedded space more heavily than faraway points being mapped nearby (since the corresponding \(p_{ij}\gg q_{ij}\approx 0\)). Thus KL-SNE optimization prefers visualizations that don’t distort local neighborhoods. In contrast, SNE with the reverse-KL-divergence criterion, RKL-SNE, as the name suggests, emphasizes the opposite, and better captures global structure in the corresponding visualizations.</p>
+<p>A nice balance between the two extremes is achieved by the JS- and HL-SNE (cf. Table <a href="#t1">1</a>), where JS is simply an arithmetic mean of the KL and RKL penalties, and HL is a sort of aggregated geometric mean. Meanwhile, CH-SNE can be viewed as relative version of the (squared) \(L_{2}\) distance between the distributions, and is a popular choice for comparing bag-of-words models [<a href="#r23">23</a>].</p>
+<p>We can empirically observe how \(p\) and \(q\) similarities are penalized by divergence (see Figure <a href="#f1">1</a>). Our observation matches with our intuition: KL and CH are sensitive to high \(p\) and low \(q\), whereas RKL is sensitive to low \(p\) and high \(q\), and JS and HL are symmetric. The corresponding gradients w.r.t. \(q\) show that all divergence are generally sensitive to when \(p\) is high and \(q\) is low. However, RKL, JS, and HL provide much smoother gradient signals over \(p&gt;q\) space. KL penalize strictly towards high \(p\) and low \(q\) and CH is much stricter towards \(p\gg q\) space.</p>
+<p><b>A Neighborhood-level Precision-Recall Analysis.</b> The optimization criterion of \(ft\)-SNE is a complex non-convex function that is not conducive to a straightforward analysis without simplifying assumptions. To simplify the analysis, we consider pairs of points in a <i>binary neighborhood</i> setting, where, for each datapoint, other datapoints are either in its neighborhood, or not in its neighborhood.</p>
+<p>Let \(N_{\epsilon}(x_{i})\) and \(N_{\epsilon}(y_{i})\) denote the neighbors of points \(x_{i}\) and \(y_{i}\) by thesholding the pairwise similarities \(p_{j|i}\) and \(q_{j|i}\) at a fixed threshold \(\epsilon\), respectively. Let \(r_{i}:=|N_{\epsilon}(x_{i})|\) and \(k_{i}:=|N_{\epsilon}(y_{i})|\) denote the number of true and retrieved neighbors. Our simplifying binary neighborhood assumption can be formalized as:</p>
+<p class="equation">\[\begin{aligned} p_{ij}&amp;:=\begin{cases}a_{i},&amp;x_{j}\in N_{\epsilon}(x_{i})\\ b_{i},&amp;x_{j}\notin N_{\epsilon}(x_{i})\end{cases},\end{aligned}\begin{aligned} q_{ij}&amp;:=\begin{cases}c_{i},&amp;y_{j}\in N_{\epsilon}(y_{i})\\ d_{i},&amp;y_{j}\notin N_{\epsilon}(y_{i})\end{cases}.\end{aligned}\]</p>
+<p>where \(a_{i}\) and \(c_{i}\) are large (\(a_{i}\geq\frac{1-\delta}{r_{i}}\), \(c_{i}\geq\frac{1-\delta}{k_{i}}\)) and \(b_{i}\) and \(d_{i}\) are small (\(b_{i}\leq\frac{\delta}{m-r_{i}-1}\), \(d_{i}\leq\frac{\delta}{m-k_{i}-1}\)), for small \(\delta\).</p>
+<figure id="f2"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-2.jpg" width="1600" height="483" alt="Figure 2: panels (a) 3 well-separated Gaussian clusters, (b) Swiss roll manifold"><figcaption><b>Figure 2.</b> \(ft\)-SNE embeddings obtained with interpolated divergences between KL and RKL. The perplexity for each row corresponds to 10, 100, and 500 respectively.</figcaption></figure>
+<p>In this binary formulation, we can rewrite each of the \(f\)-divergences in terms related to the embedding precision, the fraction of embedding-neighbors are true neighbors, and the recall, the fraction of true neighbors are also embedding-neighbors. Define \(n_{\mathrm{TP}}^{i}:=|N_{\epsilon}(x_{i})\cap N_{\epsilon}(y_{i})|\), \(n_{\textrm{FP}}^{i}:=|N_{\epsilon}(y_{i})\setminus N_{\epsilon}(x_{i})|\) and \(n_{\textrm{FN}}^{i}:=|N_{\epsilon}(x_{i})\setminus N_{\epsilon}(y_{i})|\) to denote the number of true-positive, false-positive and false-negative neighbors respectively. In this notation, per-neighborhood precision is \(n_{\mathrm{TP}}^{i}/k_{i}=1-n_{\mathrm{FP}}^{i}/k_{i}\) and recall is \(n_{\mathrm{TP}}^{i}/r_{i}=1-n_{\mathrm{FN}}^{i}/r_{i}\). This information retrieval analysis has previously been performed for KL-SNE [<a href="#r20">20</a>]. Novelly, we extend it to other \(f\)-divergences to understand their assumptions.</p>
+<p><b>Proposition 1</b><b>.</b></p>
+<p><i>Under the binary-neighborhood assumption, for \(\delta\) sufficiently small,</i></p>
+<ol type="i">
+<li>\(J_{\mathrm{KL}}\propto\Big(\sum_{i}\underbrace{{n^{i}_{\mathrm{FN}}}/{r_{i}}}_{1-\textrm{recall}}\Big)\)<i>, maximizes recall.</i></li>
+<li>\(J_{\mathrm{RKL}}\propto\Big(\sum_{i}\underbrace{{n^{i}_{\mathrm{FP}}}/{k_{i}}}_{1-\textrm{precision}}\Big)\) <i>maximizes precision.</i></li>
+<li>\(J_{\mathrm{JS}}\propto J_{\mathrm{KL}}+J_{\mathrm{RKL}}\) <i>balances precision and recall,</i></li>
+<li><i>The first two terms of HL-SNE balance precision and recall (the coefficients are close to 1, since</i> \(\delta\) <i>is small). The last term forces preservation of neighborhood sizes, and strongly penalizes small embedding neighborhoods when precision is high.</i>
+<p class="equation">\[J_{\mathrm{HL}}\propto\sum_{i} \Big[\underbrace{\Big(\frac{n_{\mathrm{FN}}^{i}}{r_{i}}\Big)}_{1-\textrm{recall}}\cdot(1-O({(\delta r_{i})}^{\frac{1}{2}}))\Big]+\Big[\underbrace{\Big(\frac{n_{\mathrm{FP}}^{i}}{k_{i}}\Big)}_{1-\textrm{precision}}\cdot(1-O({(\delta k_{i})}^{\frac{1}{2}}))\Big]+\underbrace{\Big(\frac{n_{\mathrm{TP}}^{i}}{k_{i}}\Big)}_{\textrm{precision}}\cdot\underbrace{\Big(\sqrt{\frac{r_{i}}{k_{i}}}-1\Big)^{2}}_{\begin{subarray}{c}\textrm{neighborhood}\\ \textrm{size ratio}\end{subarray}}.\]</p></li>
+<li><i>CH-SNE is biased towards maximizing recall, since the multiplier of recall is much larger than that on precision. Like HL-SNE, the last term forces preservation of neighborhood sizes, and strongly penalizes small embedding neighborhoods when precision is high.</i>
+<p class="equation">\[J_{\mathrm{CH}}\propto\sum_{i} \Big[\underbrace{\Big(\frac{n_{\mathrm{FN}}^{i}}{r_{i}}\Big)}_{1-\textrm{recall}}\cdot\Big(\frac{m-k_{i}}{r_{i}\delta}\Big)\Big]+\underbrace{\Big(\frac{n_{\mathrm{FP}}^{i}}{k_{i}}\Big)}_{1-\textrm{precision}}+\Big[\underbrace{\Big(\frac{n_{\mathrm{TP}}^{i}}{k_{i}}\Big)}_{\textrm{precision}}\cdot\underbrace{\Big({\frac{r_{i}}{k_{i}}}-1\Big)^{2}}_{\begin{subarray}{c}\textrm{neighborhood}\\ \textrm{size ratio}\end{subarray}}\Big].\]</p></li>
+</ol>
+<p>This proposition corroborates our intuition (see also Table <a href="#t1">1</a>), and provides a relationship between the proposed \(ft\)-SNE criteria and the types of neighborhood similarities that are preserved. KL-SNE maximizes neighborhood recall, while RKL-SNE maximizes neighborhood precision. All other criteria balance precision and recall in different ways. JS-SNE provides equal weight to precision and recall. HL-SNE gives approximately equal weight to precision and recall, with an extra term encouraging the original and embedding neighborhood sizes to match. This regularization term gives more severe penalties if the embedding neighborhood is much smaller than the original neighborhood than the reverse, and thus HL-SNE can be viewed as a regularized version of JS-SNE. CH-SNE gives more weight to maximizing recall, again with an extra term encouraging the original and embedding neighborhood sizes to match, and is and thus similar to a regularized version of KL-SNE.</p>
+<p>Next, we connect these precision-recall interpretations of the various criteria to the types of intrinsic structure they preserve. Suppose the intrinsic structure within the data is clusters. A good embedding of this data would have points belonging to the same true cluster all grouped together in the visualization, but the specific locations of the embedded points within the cluster do not matter. Thus, cluster discovery requires good neighborhood recall, and one might expect KL-SNE to perform well. For neighborhood sizes similar to true cluster sizes, this argument is corroborated both theoretically by previous work [<a href="#r12">12</a>, <a href="#r3">3</a>] and empirically by our experiments (Experiments Section). Both theoretically and practically, the perplexity parameter—which is a proxy for neighborhood size—needs to be set so that the effective neighborhood size matches the cluster size for successful cluster discovery.</p>
+<p>If the intrinsic structure within the data is a continuous manifold, a good embedding would preserve the smoothly varying structure, and not introduce artificial breaks in the data that lead to the appearance of clusters. Having a large neighborhood size (i.e. large perplexity) may not be conducive to this goal, again because the SNE optimization criterion does not care about the specific mapped locations of the datapoints within the neighborhood. Instead, it is more preferable to have small enough neighborhood where the manifold sections are approximately linear one require high precision in these small neighborhoods. Thus one might expect RKL-SNE to fare well manifold discovery tasks. Indeed, this is also corroborated practically in our experiments. (To best of our knowledge, no theory work exists on this.)</p>
+<figure id="t2"><table><thead>
+<tr><th>\(D_{f}(P\|Q)\)</th><th>\(f(t)\)</th><th>\(f^{*}(t)\)</th><th>\(h(x)\)</th></tr>
+</thead>
+<tbody>
+<tr><th>Kullback-Leibler (KL)</th><td>\(t\log t\)</td><td>\(\exp(t-1)\)</td><td>\(x\)</td></tr>
+<tr><th>Reverse-KL (RKL)</th><td>\(-\log t\)</td><td>\(-1-\log(-t)\)</td><td>\(-\exp(-x)\)</td></tr>
+<tr><th>Jensen-Shannon (JS)</th><td>\(-(t+1)\log\frac{(1+t)}{2}+t\log t\)</td><td>\(-\log(1-\exp(t))\)</td><td>\(\log(2)-\log\left(1+\exp(-x)\right)\)</td></tr>
+<tr><th>Hellinger distance (HL)</th><td>\((\sqrt{t}-1)^{2}\)</td><td>\(\frac{t}{1-t}\)</td><td>\(1-\exp(-x)\)</td></tr>
+<tr><th>Chi-square (\(\mathcal{X}^{2}\) or CS)</th><td>\((t-1)^{2}\)</td><td>\(\frac{1}{4}t^{2}+t\)</td><td>\(x\)</td></tr>
+</tbody></table><figcaption><b>Table 2.</b> Variational \(ft\)-SNE.</figcaption></figure>
+<p><b>Variational \(ft\)-SNE for practical usage and improved optimization.</b> The \(ft\)-SNE criteria can be optimized using gradient descent or one of its variants, e.g. stochastic gradient descent, and KL-SNE is classically optimized in this way. The proposed \(ft\)-SNE criteria (including KL-SNE) are non-convex, and gradient descent may not converge to a good solution. We explored minimizing the \(ft\)-SNE criteria by expressing it in terms of its conjugate dual [<a href="#r17">17</a>, <a href="#r16">16</a>]:</p>
+<p class="equation">\[D_{f}(P||Q)=\sum_{i\neq j}\left[q_{ij}\left(\sup_{h\in\mathcal{H}}h((x_{i},x_{j}))\frac{p_{ij}}{q_{ij}}-f^{*}(h((x_{i},x_{j})))\right)\right]\]</p>
+<p>where \(\mathcal{H}\) is the space of real-valued functions on the underlying measure space and \(f^{*}\) is the Fenchel conjugate of \(f\). In this equation, the maximum operator acts per data point, making optimization infeasible. Instead, we optimize the variational lower bound</p>
+<p class="equation">\[D_{f}(P||Q)\geq\sup_{h\in\mathcal{H}}\sum_{i\neq j}\left[h((x_{i},x_{j}))p_{ij}-f^{*}(h((x_{i},x_{j})))q_{ij}\right],\]</p>
+<p>which is tight for sufficiently expressive \(\mathcal{H}\). In practice, one uses a parameteric hypothesis class \(\bar{\mathcal{H}}\), and we use multilayer, fully-connected neural networks. Table <a href="#t2">2</a> shows a list of common instantiations of \(f\)-divergences and their corresponding \(h(x)\) functions. Our variational form of \(ft\)-SNE objective (or \(vft\)-SNE) finally becomes the following minimax problem</p>
+<p class="equation">\[J( y_{1},\ldots,y_{m})=\min_{y_{1},\ldots,y_{m}}\max_{\bar{h}\in\bar{\mathcal{H}}}\sum_{i\neq j}\left[\bar{h}((x_{i},x_{j}))p_{ij}-f^{*}\left(\bar{h}((x_{i},x_{j}))\right)q_{ij}\right].\]</p>
+<p>We alternatively optimize \(y_{1},\ldots,y_{m}\) and \(\bar{h}\) (see Algorithm <a href="#alg1">1</a>, more details available in S.M.).</p>
+<figure id="alg1"><ol class="algorithm">
+<li><b>procedure</b> Optimization(Dataset \(\{X_{tr},X_{vl}\}\), learning rate \(\eta\), \(f\)-divergence \(J\))</li>
+<li>&emsp;Initialize the discriminant parameter \(\phi\).</li>
+<li>&emsp;<b>while</b> \(\phi\) has not converged <b>do</b></li>
+<li>&emsp;&emsp;<b>for</b> \(j=1,\ldots,J\) <b>do</b></li>
+<li>&emsp;&emsp;&emsp;\(\phi_{t+1}=\phi_{t}+\eta\nabla_{\phi}J\).</li>
+<li>&emsp;&emsp;<b>for</b> \(k=1,\ldots,K\) <b>do</b></li>
+<li>&emsp;&emsp;&emsp;\(y^{i}_{t+1}=y^{i}_{t}-\eta_{y}\nabla_{y}J\).</li>
+</ol><figcaption><b>Algorithm 1.</b> Variational (Adversarial) SNE Optimization Algorithm</figcaption></figure>
+<figure id="t3"><table><thead>
+<tr><th></th><th></th><th colspan="3">Data-Embeddings</th><th>Class-Embedings</th></tr>
+<tr><th>Data</th><th>Type</th><th>K-Nearest</th><th>K-Farthest</th><th>F-Score on X-Y</th><th>F-Score on Z-Y</th></tr>
+</thead>
+<tbody>
+<tr><th>MNIST (Digit 1)</th><th>Manifold</th><td>RKL</td><td>RKL</td><td>RKL</td><td>-</td></tr>
+<tr><th>Face</th><th>Manifold</th><td>HL,RKL</td><td>RKL</td><td>RKL</td><td>JS</td></tr>
+<tr><th>MNIST</th><th>Clustering</th><td>KL</td><td>KL</td><td>CS</td><td>KL</td></tr>
+<tr><th>GENE</th><th>Clustering</th><td>KL</td><td>KL</td><td>KL</td><td>KL</td></tr>
+<tr><th>20 News Groups</th><th>Sparse &amp; Hierachical</th><td>CS</td><td>CS</td><td>CS</td><td>HL</td></tr>
+<tr><th>ImageNet (sbow)</th><th>Sparse &amp; Hierachical</th><td>CS</td><td>CS</td><td>CS</td><td>KL</td></tr>
+</tbody></table><figcaption><b>Table 3.</b> Best \(ft\)-SNE method for each dataset and criterion, according to maximum F-score in Figure <a href="#f3">3</a> and <a href="#f7">7</a>.</figcaption></figure>
+<h2>4 Experiments</h2>
+<p>In this section, we compare the performance of the proposed \(ft\)-SNE methods in preserving different types of structure present in selected data sets. Next, we compare the efficacy of optimizing the primal versus the dual form of the \(ft\)-SNE. Details about the datasets, optimization parameters, and architectures are described in the Supplementary Material (S.M.).</p>
+<p><b>Datasets.</b> We compared the proposed \(ft\)-SNE methods on a variety of datasets with different latent structures. The MNIST dataset consists of images of handwritten digits from 0 to 9 [<a href="#r10">10</a>], thus the latent structure is clusters corresponding to each digit. We also tested on just MNIST images of the digit 1, which corresponds to a continuous manifold. The Face dataset, proposed in [<a href="#r18">18</a>], consists of rendered images of faces along a 3-dimensional manifold corresponding to up-down rotation, left-right rotation, and left-right position of the light source. The Gene dataset consists of RNA-Seq gene expression levels for patients with five different types of tumors [<a href="#r21">21</a>], and thus has a cluster latent structure. The 20-Newsgroups dataset consisted of text articles from a hierarchy of topics [<a href="#r9">9</a>], and thus the latent structure corresponded to a hierarchical clustering. In addition, we used a bag-of-words representation of the articles, thus the feature representation is sparse (many of the features in the original representation will be 0). We also examined two synthetic datasets: the Swiss Roll dataset [<a href="#r18">18</a>] which has a continuous manifold latent structure, and a simple dataset consisting of 3 Gaussian clusters in 2 dimensions, which has a cluster latent structure. Details of these datasets can be found in Appendix.</p>
+<h3>4.1 Comparison of \(f\)-divergences for SNE</h3>
+<p>We developed several criteria for quantifying the performance of the different \(ft\)-SNE methods. Our criteria are based on the observation that, if the local structure is well-preserved, then the nearest neighbours in the original data space \(\mathcal{X}\) should match the nearest neighbours in the embedded space \(\mathcal{Y}\). In addition, many of our datasets include a known latent variable, e.g. the discrete digit label for MNIST and the continuous head angle for Face. Thus, we also measure how well the embedded space captures the known structure of the latent space \(\mathcal{Z}\). We define the neighbors \(N_{\epsilon}(x_{i})\), \(N_{\epsilon}(y_{i})\), and \(N_{\epsilon}(z_{i})\) of points \(x_{i}\), \(y_{i}\), and \(z_{i}\) by thresholding the pairwise similarity \(p_{j|i}\), \(q_{j|i}\) and \(r_{j|i}\), respectively, at a selected threshold \(\epsilon\). Here, \(r_{j|i}=r(z_{j}|z_{i})\) is the pairwise similarity in the latent space \(\mathcal{Z}\). For discrete labels, we define \(r_{j|i}\propto\mathbb{I}(z_{i}=z_{j})\). For continuous latent spaces, we use a t-distribution.</p>
+<p>Using these definitions of neighbors, we can define precision and recall, considering the original \(\mathcal{X}\) or latent \(\mathcal{Z}\) spaces as true and the embedded space \(\mathcal{Y}\) as the predicted:</p>
+<p class="equation">\[\begin{aligned} \text{Precision}_{X}(\epsilon) &amp; =\frac{1}{N}\sum^{N}_{i}\frac{|N_{\epsilon}(y_{i})\cap N_{\epsilon}(x_{i})|}{|N_{\epsilon}(y_{i})|},\quad &amp; \text{Precision}_{Z}(\epsilon)=\frac{1}{N}\sum^{N}_{i}\frac{|N_{\epsilon}(y_{i})\cap N_{\epsilon}(z_{i})|}{|N_{\epsilon}(y_{i})|} \\ \text{Recall}_{X}(\epsilon) &amp; =\frac{1}{N}\sum^{N}_{i}\frac{|N_{\epsilon}(y_{i})\cap N_{\epsilon}(x_{i})|}{|N_{\epsilon}(x_{i})|},\quad &amp; \text{Recall}_{Z}(\epsilon)=\frac{1}{N}\sum^{N}_{i}\frac{|N_{\epsilon}(y_{i})\cap N_{\epsilon}(z_{i})|}{|N_{\epsilon}(z_{i})|}. \end{aligned}\]</p>
+<p>Alternatively, we can measure how well the embedded space preserves the nearest and farthest neighbor structure. Let \(NN_{K}(x_{i})\) and \(NN_{K}(y_{i})\) indicate the \(K\) nearest neighbors and \(FN_{K}(x_{i})\) and \(FN_{K}(y_{i})\) indicate the \(K\) farthest neighbors. We define</p>
+<p class="equation">\[\begin{aligned} \text{NN-Precision}(K) &amp; =\frac{1}{NK}\sum^{N}_{i}|\text{NN}_{K}(y_{i})\cap\text{NN}_{K}(x_{i})|, \\ \text{FN-Precision}(K) &amp; =\frac{1}{NK}\sum^{N}_{i}|\text{FN}_{K}(y_{i})\cap\text{FN}_{K}(X_{i})| \end{aligned}\]</p>
+<p>For each of the datasets, we produced Precision\({}_{X}(\epsilon)\)-Recall\({}_{X}(\epsilon)\) and Precision\({}_{Z}(\epsilon)\)-Recall\({}_{Z}(\epsilon)\) curves by varying \(\epsilon\), and \(\text{NN Precision}(K)\)-\(\text{FN Precision}(K)\) curves by varying \(K\). Results are shown in Figure <a href="#f3">3</a> and <a href="#f7">7</a>. Table <a href="#t5">5</a>-<a href="#t12">12</a> summarizes these results by presenting the algorithm with the highest maximum f-score per criterion. For the two manifold datasets, MNIST-Digit-1 and Face, RKL and JS outperformed KL. This reflects the analysis (see Proposition 1) that RKL and JS emphasize global structure more than KL, and global structure preservation is more important for manifolds. Conversely, KL performs best on the two cluster datasets, MNIST and GENE. Finally, CH and HL performed best on the hierarchical dataset, News (cf. <a href="#r23">23</a>).</p>
+<figure id="f3"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-3.png" width="1116" height="386" alt="Figure 3: panels (a) Precision-Recall curve for XY (Precision_X(ε) vs. Recall_X(ε)), (b) Precision-Recall curve for ZY (Precision_Z(ε) vs. Recall_Z(ε))"><figcaption><b>Figure 3.</b> Precision-Recall curves for each of the proposed algorithms on all datasets. Each row corresponds to different quantitative criteria, each column to a different dataset, and each line to a different algorithm.</figcaption></figure>
+<p>To better understand the relative strengths of KL and RKL, we qualitatively compared the embeddings resulting from interpolating between them:</p>
+<p class="equation">\[\alpha KL\text{-SNE}+(1-\alpha)RKL\text{-SNE} \tag{2}\]</p>
+<p>for \(\alpha=0,0.05,0.1,0.5,1.0\) (\(\alpha=.5\) corresponds to JS). Figure <a href="#f2">2</a> presents the embedding results for two synthetic datasets: the Swiss Roll which is a continuous manifold, and three Gaussian clusters, for a range of perplexity and \(\alpha\) values. We observe that RKL worked better for manifolds with low perplexity while KL worked better clusters with larger perplexity (as predicted in Section 3. In addition, KL broke up the continuous Swiss Roll manifold into disjoint pieces, which produces smoother embeddings compare to KL-SNE under low perplexity. Finally, we did not see a continuous gradient in embedding results as we changed \(\alpha\). Instead, even for \(\alpha=0.1\), the Swiss Roll embedding was more similar to the discontinuous KL embedding. For this dataset, the embedding produced by JS was more similar to that produced by KL than RKL. For the three Gaussian dataset, all algorithms separated the three clusters, however KL and JS correctly formed circular clusters, while smaller values of \(\alpha\) resulted in differently shaped clusters.</p>
+<figure id="f4"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-4.png" width="1105" height="312" alt="Figure 4: panels (a) KL, (b) JS, (c) CH"><figcaption><b>Figure 4.</b> Log of the primal \(ft\)-SNE loss for the \(ft\)-SNE and \(vft\)-SNE algorithms for different perplexities on MNIST. The number of updates were set to J:K=10:10 and two hidden layer (10-20) deep ReLU neural network.</figcaption></figure>
+<figure id="f5"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-5.png" width="1094" height="360" alt="Figure 5: panels (a) Number of updates (J:K), (b) Network depth, (c) Network width"><figcaption><b>Figure 5.</b> Comparison of log \(t\)-SNE criterion for different parameter choices. All plots show results for the KL divergence on the MNIST dataset (perplexity 2,000), results for other divergences and datasets are in S.M. (a) Different numbers of updates to the discriminator and embedding weights with fixed network architecture (2 layers of 10 and 20 hidden units). (b) Different network widths, with fixed \(J\):\(K\) = 10:10. (c) Different network depths (widths specified in legend), \(J\):\(K\) = 10:10.</figcaption></figure>
+<h3>4.2 Optimization of the primal vs. variational forms</h3>
+<p>In this section, we quantitatively and qualitatively compared the efficacy of optimizing the primal, \(ft\)-SNE, versus the variational, \(vft\)-SNE, forms of the criteria. Quantitatively, we compared the primal \(ft\)-SNE criteria at solutions found using both methods during and after optimization.</p>
+<p>Figure <a href="#f4">4</a> shows the log primal \(ft\)-SNE criteria of the final solutions using both optimization methods for different \(f\)-divergences and different perplexities for MNIST (Supp. Fig. <a href="#f13">13</a> shows results for other datasets). We found that for small perplexities \(vft\)-SNE outperforms \(ft\)-SNE, while this difference decreases as perplexity increases \(ft\)-SNE and \(vft\)-SNE converges to same loss values as the perplexity increases. However, even at perplexity \(2000\), \(vft\)-SNE achieves a slightly lower loss than \(ft\)-SNE. This is surprising since \(vft\)-SNE minimizes a lower bound of \(ft\)-SNE, the criterion we are using for comparison, and suggests that optimizing the primal form using gradient descent can result in bad local minima.</p>
+<p>We next evaluated the performance of the \(vft\)-SNE algorithm as we vary some of the parameters of the method. Figure <a href="#f5">5</a>a compares the results as we vary the number of updates \(J\) and \(K\) to perform to the discriminator and embedding weights (Algorithm <a href="#alg1">1</a>). For the KL divergence, we found that optimizing the variational form performed better for all choices of \(J\) and \(K\), both in terms of the rate of convergence and the final solution found. For the CH and JS divergences, nearly all choices of \(J\) and \(K\) resulted in faster optimization (see Supp. Fig. <a href="#f11">11</a>). This plot is in terms of the number of updates, wall clock time is shown in Table <a href="#t13">13</a> (S.M.).</p>
+<p>Figure <a href="#f5">5</a>b and <a href="#f5">5</a>c compares the results as we change the architecture of the discriminator. We experimented with a linear classifier and neural networks with 1-3 hidden layers of varying numbers of hidden units (network width). Figure <a href="#f5">5</a>a compares results results as we vary network width (architecture shown in Supp. Fig. <a href="#f15">15</a>) and Figure <a href="#f5">5</a>b compares results as we change network depth (architecture shown in Supp. Fig. <a href="#f15">15</a>). We observed that the performance was largely consistent as we changed network architecture. The results for JS and CH-SNE are shown in Supp. Fig. <a href="#f17">17</a>a and <a href="#f17">17</a>b.</p>
+<h2>5 Discussion and Related Work</h2>
+<p>Other divergences for \(t\)-SNE optimization have been explored previously. Perhaps the first detailed study was done by <a href="#r4">Bunte et al. [4]</a> where they explored divergences from various families (Gamma- Bregman- and \(f\)-divergences) and their corresponding visualizations on some image processing datasets. <a href="#r22">Yang et al. [22]</a> and <a href="#r15">Narayan et al. [15]</a> recently discussed how different divergences can be used to find micro and macro relationships in data. An interesting line of work by <a href="#r11">Lee et al. [11]</a> and <a href="#r14">Najim and Lim [14]</a> highlights the issues of trustworthy structure discovery and multi-scale visualizations to find local and global structures.</p>
+<p>The work by <a href="#r2">Amid et al. [2]</a> is closely related where they study \(\alpha\)-divergences from an informational retrieval perspective. Our work extends it to the general class of \(f\)-divergences and explores the relationships between data structure and the type of divergence used.</p>
+<p>It is worth emphasizing that no previous study makes an explicit connection between the choice of divergence and the type of structure discovery. Our work makes this explicit and should help a practitioner gain better insights about their data in the data exploration phase. Our work goes a step further and attempts to ameliorate the issues non-convex objective function in the \(ft\)-SNE criterion. By studying the variational dual form, we can achieve better quality (locally optimal) solutions, which would be extremely beneficial to the practitioner.</p>
+<h2>References</h2>
+<ul class="references">
+<li id="r1">[1] W. Abdelmoula, K. Škrášková, B. Balluff, R. Carreira, E. Tolner, B.P.F. Lelieveldt, L.J.P. van der Maaten, H. Morreau, A. van den Maagdenberg, R. Heeren, L. McDonnell, and J. Dijkstra. Automatic generic registration of mass spectrometry imaging data to histology using nonlinear stochastic embedding. <i>Analytical Chemistry</i>, 86(18):9204–9211, 2014.</li>
+<li id="r2">[2] Ehsan Amid, Onur Dikmen, and Erkki Oja. Optimizing the information retrieval trade-off in data visualization using \(\alpha\)-divergence. In <i>arXiv preprint arXiv:1505.05821</i>, 2015.</li>
+<li id="r3">[3] Sanjeev Arora, Wei Hu, and Pravesh Kothari. An analysis of the t-SNE algorithm for data visualization. <i>Conference on Learning Theory (COLT)</i>, 2018.</li>
+<li id="r4">[4] Kerstin Bunte, Sven Haase, Michael Biehl, and Thomas Villmann. Stochastic neighbor embedding (SNE) for dimension reduction and visualization using arbitrary divergences. <i>Neurocomputing</i>, 90:23–45, 2012.</li>
+<li id="r5">[5] Kelvin Ch’ng, Nick Vazquez, and Eshan Khatami. Unsupervised machine learning account of magnetic transitions in the hubbard model. <i>Physical Review E</i>, 97, 2018.</li>
+<li id="r6">[6] I. Gashi, V. Stankovic, C. Leita, and O. Thonnard. An experimental study of diversity with off-the-shelf antivirus engines. <i>Proceedings of the IEEE International Symposium on Network Computing and Applications</i>, pages 4–11, 2009.</li>
+<li id="r7">[7] P. Hamel and D. Eck. Learning features from music audio with deep belief networks. <i>Proceedings of the International Society for Music Information Retrieval Conference (ISMIR)</i>, pages 339–344, 2010.</li>
+<li id="r8">[8] A.R. Jamieson, M.L. Giger, K. Drukker, H. Lui, Y. Yuan, and N. Bhooshan. Exploring nonlinear feature space dimension reduction and data representation in breast CADx with laplacian eigenmaps and t-SNE. <i>Medical Physics</i>, 37(1):339–351, 2010.</li>
+<li id="r9">[9] Thorsten Joachims. A probabilistic analysis of the rocchio algorithm with tfidf for text categorization. Technical report, Carnegie-mellon univ pittsburgh pa dept of computer science, 1996.</li>
+<li id="r10">[10] Yann LeCun, Léon Bottou, Yoshua Bengio, and Patrick Haffner. Gradient-based learning applied to document recognition. <i>Proceedings of the IEEE</i>, 86(11):2278–2324, 1998.</li>
+<li id="r11">[11] John A. Lee, Diego H. Peluffo-Ordóñez, and Michel Verleysen. Multi-scale similarities in stochastic neighbour embedding: Reducing dimensionality while preserving both local and global structure. <i>Neurocomputing</i>, 169:246–261, 2015.</li>
+<li id="r12">[12] George C. Linderman and Stefan Steinerberger. Clustering with t-SNE, provably. In <i>arXiv preprint arXiv:1706.02582</i>, 2017.</li>
+<li id="r13">[13] A. Mahfouz, M. van de Giessen, L.J.P. van der Maaten, S. Huisman, M.J.T. Reinders, M.J. Hawrylycz, and B.P.F. Lelieveldt. Visualizing the spatial gene expression organization in the brain through non-linear similarity embeddings. <i>Methods</i>, 73:79–89, 2015.</li>
+<li id="r14">[14] Safa A. Najim and Ik Soo Lim. Trustworthy dimension reduction for visualization different data sets. <i>Information Sciences</i>, 278:206–220, 2014.</li>
+<li id="r15">[15] Karthik Narayan, Ali Punjani, and Pieter Abbeel. Alpha-beta divergences discover micro and macro structures in data. <i>International Conference on Machine Learning (ICML)</i>, 2015.</li>
+<li id="r16">[16] XuanLong Nguyen, Martin J. Wainwright, and Michael I. Jordan. Estimating divergence functionals and the likelihood ratio by penalized convex risk minimization. In <i>Proceedings of the Neural Information Processing Systems (NIPS)</i>, 2008.</li>
+<li id="r17">[17] Sebastian Nowozin, Botond Cseke, and Ryota Tomioka. \(f\)-GAN: Training generative neural samplers using variational divergence minimization. In <i>arXiv preprint arXiv:1606.00709</i>, 2016.</li>
+<li id="r18">[18] Joshua. B. Tenenbaum, Vin. de Silva, and John. C. Langford. A global geometric framework for nonlinear dimensionality reduction. <i>Science</i>, 290:2319–2323, 2000.</li>
+<li id="r19">[19] Laurens van der Maaten and Geoffrey Hinton. Visualizing data using t-SNE. <i>Journal of Machine Learning Research (JMLR)</i>, 9:2579–2605, 2008.</li>
+<li id="r20">[20] Jarkko Venna, Jaakko Peltonen, Kristian Nybo, Helena Aidos, and Samuel Kaski. Information retrieval perspective to nonlinear dimensionality reduction for data visualization. <i>Journal of Machine Learning Research (JMLR)</i>, 11:451–490, 2010.</li>
+<li id="r21">[21] John N Weinstein, Eric A Collisson, Gordon B Mills, Kenna R Mills Shaw, Brad A Ozenberger, Kyle Ellrott, Ilya Shmulevich, Chris Sander, Joshua M Stuart, Cancer Genome Atlas Research Network, et al. The cancer genome atlas pan-cancer analysis project. <i>Nature genetics</i>, 45(10):1113, 2013.</li>
+<li id="r22">[22] Zhirong Yang, Jaakko Peltonen, and Samuel Kaski. Optimization equivalence of divergences improves neighbor embedding. <i>International conference on machine learning (ICML)</i>, 2014.</li>
+<li id="r23">[23] J. Zhang, M. Marszalek, S. Lazebnik, and C. Schmid. Local features and kernels for classification of texture and object categories: a comprehensive study. <i>International Journal of Computer Vision (IJCV)</i>, 2007.</li>
+</ul>
+<h2>Appendix A Precision and Recall</h2>
+<p><b>Proof.</b></p>
+<p>For KL:</p>
+<p class="equation">\[\begin{aligned} J_{KL}(x_{i}) &amp; =\sum_{j}p_{ji}\left(\log\frac{p_{ji}}{q_{ji}}\right) \\  &amp; =\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=c_{i}\end{subarray}}a_{i}\log\left(\frac{a_{i}}{c_{i}}\right)\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=d_{i}\end{subarray}}a_{i}\log\left(\frac{a_{i}}{d_{i}}\right)\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=c_{i}\end{subarray}}b_{i}\log\left(\frac{b_{i}}{c_{i}}\right)\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=d_{i}\end{subarray}}b_{i}\log\left(\frac{b_{i}}{d_{i}}\right) \\  &amp; =n^{i}_{TP}a_{i}\log\left(\frac{a_{i}}{c_{i}}\right)+n^{i}_{FN}a_{i}\log\left(\frac{a_{i}}{d_{i}}\right)\ n^{i}_{FP}b_{i}\log\left(\frac{b_{i}}{c_{i}}\right)+n^{i}_{TN}b_{i}\log\left(\frac{b_{i}}{d_{i}}\right) \end{aligned}\]</p>
+<p>where \(n^{i}_{TP},n^{i}_{FN},n^{i}_{FP},n^{i}_{TN}\) are number of true positives, false negatives (missed points), false positives, and true negatives respectively for point \(x_{i}\). Given that \(\delta\) is close to \(0\), then the coefficient of \(n^{i}_{FN}\) and \(n^{i}_{FP}\) dominates the other terms,</p>
+<p class="equation">\[\begin{aligned} J_{KL} &amp; =n^{i}_{FN}a_{i}\log\left(\frac{a_{i}}{d_{i}}\right)+n^{i}_{FP}b_{i}\log\left(\frac{b_{i}}{c_{i}}\right)+O(\delta) \\  &amp; =n^{i}_{FN}\frac{1-\delta}{r_{i}}\log\left(\frac{1-\delta}{\delta}\frac{m-k_{i}-1}{r_{i}}\right)+n^{i}_{FP}\frac{\delta}{m-r_{i}-1}\log\left(\frac{\delta}{1-\delta}\frac{k_{i}}{m-r_{i}-1}\right)+O(\delta). \end{aligned}\]</p>
+<p>Again, the \(\log\frac{1-\delta}{\delta}\) dominates the other logarithmic terms \(\bigg(\log\left(\frac{m-r_{i}-1}{k_{i}}\right)\) and \(\log\left(\frac{m-k_{i}-1}{r_{i}}\right)\bigg)\), so we have</p>
+<p class="equation">\[\begin{aligned} J_{KL} &amp; =\left(\frac{n^{i}_{FN}}{r_{i}}(1-\delta)-\frac{n^{i}_{FP}}{m-r_{i}-1}\delta\right)\log\left(\frac{1-\delta}{\delta}\right)+O(\delta) \\  &amp; =\frac{n^{i}_{FN}}{r_{i}}C_{0}=(1-\text{Recall}(i))C_{0}+O(\delta) \end{aligned}\]</p>
+<p>where \(C_{0}=\log\left(\frac{1-\delta}{\delta}\right)\).</p>
+<p>For Reverse KL:</p>
+<p class="equation">\[\begin{aligned} J_{RKL}(x_{i}) &amp; =-\sum_{j}q_{ji}\left(\log\frac{p_{ji}}{q_{ji}}\right) \\  &amp; =-\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=c_{i}\end{subarray}}c_{i}\log\left(\frac{a_{i}}{c_{i}}\right)\ -\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=d_{i}\end{subarray}}d_{i}\log\left(\frac{a_{i}}{d_{i}}\right)\ -\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=c_{i}\end{subarray}}c_{i}\log\left(\frac{b_{i}}{c_{i}}\right)\ -\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=d_{i}\end{subarray}}d_{i}\log\left(\frac{b_{i}}{d_{i}}\right) \\  &amp; =-n^{i}_{TP}c_{i}\log\left(\frac{a_{i}}{c_{i}}\right)-n^{i}_{FN}d_{i}\log\left(\frac{a_{i}}{d_{i}}\right)\ -n^{i}_{FP}c_{i}\log\left(\frac{b_{i}}{c_{i}}\right)-n^{i}_{TN}d_{i}\log\left(\frac{b_{i}}{d_{i}}\right) \end{aligned}\]</p>
+<p>where \(n^{i}_{TP},n^{i}_{FN},n^{i}_{FP},n^{i}_{TN}\) are number of true positives, false negatives (missed points), false positives, and true negatives respectively for point \(x_{i}\). Given that \(\delta\) is close to \(0\), then the coefficient of \(n^{i}_{FN}\) and \(n^{i}_{FP}\) dominates the other terms,</p>
+<p class="equation">\[\begin{aligned} J_{RKL} &amp; =-n^{i}_{FN}d_{i}\log\left(\frac{a_{i}}{d_{i}}\right)-n^{i}_{FP}c_{i}\log\left(\frac{b_{i}}{c_{i}}\right)+O(\delta) \\  &amp; =-n^{i}_{FN}\frac{\delta}{m-k_{i}-1}\log\left(\frac{1-\delta}{\delta}\frac{m-k_{i}-1}{r_{i}}\right)-n^{i}_{FP}\frac{1-\delta}{k_{i}}\log\left(\frac{\delta}{1-\delta}\frac{k_{i}}{m-r_{i}-1}\right)+O(\delta). \end{aligned}\]</p>
+<p>Again, the \(\log\frac{1-\delta}{\delta}\) dominates the other logarithmic terms \(\bigg(\log\left(\frac{m-r_{i}-1}{k_{i}}\right)\) and \(\log\left(\frac{m-k_{i}-1}{r_{i}}\right)\bigg)\), so we have</p>
+<p class="equation">\[\begin{aligned} J_{RKL} &amp; =\left(\frac{n^{i}_{FP}}{k_{i}}(1-\delta)-\frac{n^{i}_{FN}}{m-k_{i}-1}\delta\right)\log\left(\frac{1-\delta}{\delta}\right)+O(\delta) \\  &amp; =\frac{n^{i}_{FP}}{r_{i}}C_{0}=(1-\text{Precision}(i))C_{0}+O(\delta) \end{aligned}\]</p>
+<p>where \(C_{0}=\log\left(\frac{1-\delta}{\delta}\right)\).</p>
+<p>For Jensen-Shanon :</p>
+<p class="equation">\[\begin{aligned} J_{JS}(x_{i}) &amp; =\frac{1}{2}\left(\sum_{j}p_{ij}\log\frac{2p_{ij}}{p_{ij}+q_{ij}}+\sum_{j}q_{ij}\log\frac{2q_{ij}}{p_{ij}+q_{ij}}\right) \\  &amp; =-\frac{1}{2}\left(\sum_{j}p_{ij}\log\frac{p_{ij}+q_{ij}}{p_{ij}}+\sum_{j}q_{ij}\log\frac{p_{ij}+q_{ij}}{q_{ij}}+\log 4\right) \\  &amp; =-\frac{1}{2}\left(\sum_{j}p_{ij}\log\frac{q_{ij}}{p_{ij}}+\sum_{j}q_{ij}\log\frac{p_{ij}}{q_{ij}}+\log 4\right) \\  &amp; =\frac{1}{2}\left(J_{KL}(x_{i})+J_{RKL}(x_{i})+\log 4\right) \end{aligned}\]</p>
+<p>For Chi-Square distance:</p>
+<p class="equation">\[\begin{aligned} J_{\text{CS}}(x_{i}) &amp; =\sum_{j}q_{ji}\left(\frac{p_{ji}}{q_{ji}}\right)^{2} \\  &amp; =\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=c_{i}\end{subarray}}c_{i}\left(\frac{a_{i}}{c_{i}}-1\right)^{2}\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=a_{i},\\ q_{ji}=d_{i}\end{subarray}}d_{i}\left(\frac{a_{i}}{d_{i}}-1\right)^{2}\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=c_{i}\end{subarray}}c_{i}\left(\frac{b_{i}}{c_{i}}-1\right)^{2}\ +\sum_{\begin{subarray}{c}j\neq i,\\ p_{ji}=b_{i},\\ q_{ji}=d_{i}\end{subarray}}d_{i}\left(\frac{b_{i}}{d_{i}}-1\right)^{2} \\  &amp; =n^{i}_{TP}c_{i}\left(\frac{a_{i}}{c_{i}}-1\right)^{2}+n^{i}_{FN}d_{i}\left(\frac{a_{i}}{d_{i}}-1\right)^{2}\ +n^{i}_{FP}c_{i}\left(\frac{b_{i}}{c_{i}}-1\right)^{2}+n^{i}_{TN}d_{i}\left(\frac{b_{i}}{d_{i}}-1\right)^{2}. \end{aligned}\]</p>
+<p>Given that \(\delta\) is near \(0\), then the last term \(\left(n^{i}_{TN}d_{i}\left(\frac{b_{i}}{d_{i}}-1\right)^{2}\right)\) gets eliminated. So, we have</p>
+<p class="equation">\[\begin{aligned} J_{\text{CS}}(x_{i}) &amp; =n^{i}_{TP}c_{i}\left(\frac{a_{i}}{c_{i}}-1\right)^{2}+n^{i}_{FN}d_{i}\left(\frac{a_{i}}{d_{i}}-1\right)^{2}+n^{i}_{FP}c_{i}\left(\frac{b_{i}}{c_{i}}-1\right)^{2}+O(\delta) \\  &amp; =n^{i}_{TP}\frac{1-\delta}{k_{i}}\left(\frac{r_{i}}{k_{i}}-1\right)^{2} \\  &amp; \qquad\qquad+n^{i}_{FN}\frac{\delta}{m-k_{i}-1}\left(\frac{1-\delta}{\delta}\frac{m-k_{i}-1}{r_{i}}-1\right)^{2}+n^{i}_{FP}\frac{1-\delta}{k_{i}}\left(\frac{\delta}{1-\delta}\frac{k_{i}}{m-r_{i}-1}-1\right)^{2}+O(\delta) \\  &amp; =\frac{n^{i}_{TP}}{k_{i}}(1-\delta)C_{0}+\frac{n^{i}_{FN}}{r_{i}}(1-\delta)C_{1}+\frac{n^{i}_{FP}}{k_{i}}(1-\delta)+O(\delta) \\  &amp; =\text{Precision}(i)C_{0}+(1-\text{Precision}(i))+(1-\text{Recall}(i))C_{1}. \end{aligned}\]</p>
+<p>where \(C_{0}=(\frac{r_{i}}{k_{i}}-1)^{2}\) and \(C_{1}=\left(\frac{1-\delta}{\delta}\frac{m-k_{i}-1}{r_{i}}-2\right)\).</p>
+<p>The proof layout is similar for Hellinger distance, except that it emphasize recall and has less strict penalities,</p>
+<p class="equation">\[\begin{aligned} J_{\text{HL}}(x_{i}) &amp; =n^{i}_{TP}c_{i}\left(\sqrt{\frac{a_{i}}{c_{i}}}-1\right)^{2}+n^{i}_{FN}d_{i}\left(\sqrt{\frac{a_{i}}{d_{i}}}-1\right)^{2}+n^{i}_{FP}c_{i}\left(\sqrt{\frac{b_{i}}{c_{i}}}-1\right)^{2} \\  &amp; =n^{i}_{TP}\frac{1-\delta}{k_{i}}\left(\sqrt{\frac{r_{i}}{k_{i}}}-1\right)^{2} \\  &amp; \qquad+n^{i}_{FN}\frac{\delta}{m-k_{i}-1}\left(\sqrt{\frac{1-\delta}{\delta}\frac{m-k_{i}-1}{r_{i}}}-1\right)^{2}+n^{i}_{FP}\frac{1-\delta}{k_{i}}\left(\sqrt{\frac{\delta}{1-\delta}\frac{k_{i}}{m-r_{i}-1}}-1\right)^{2}+O(\delta) \\  &amp; =\frac{n^{i}_{TP}}{k_{i}}(1-\delta)C_{0}+\frac{n^{i}_{FN}}{r_{i}}(1-\delta)C_{1}+\frac{n^{i}_{FP}}{k_{i}}(1-\delta)C_{2}+O(\delta) \\  &amp; =\text{Precision}(i)C_{0}+(1-\text{Precision}(i))C_{2}+(1-\text{Recall}(i))C_{1}+O(\delta). \end{aligned}\]</p>
+<p>where \(C_{0}=\left(\sqrt{\frac{r_{i}}{k_{i}}}-1\right)^{2}\), \(C_{2}=\left(1-2\sqrt{\frac{r_{i}\delta}{1-\delta}}\right)\), and \(C_{1}=\left(1-2\sqrt{\frac{k_{i}\delta}{1-\delta}}\right)\).</p>
+<p>∎</p>
+<h2>Appendix B Variational \(ft\)-SNE</h2>
+<p>It is standard to relax the optimization of the variational \(ft\)-SNE objective function in Eq 3 by alternatively optimizing the paramters \(\phi\) and \(y_{1},\ldots,y_{m}\). Algorithm <a href="#alg1">1</a> alternatively updates \(y_{1},\ldots,y_{m}\) and \(\phi\). The parametric hypothesis class \(\bar{\mathcal{H}}\) is parameterized by \(\phi\) (for instance, \(\phi\) are the weights of the deep neural network). Remark that this is not guaranteed to return the same solution as the original minimax objective in Eq 3. Thus it is possible that Algorithm <a href="#alg1">1</a> can find a different solution depending on the choice of \(J\) and \(K\) and under different measures.</p>
+<h2>Appendix C Experimental Supplementary Materials</h2>
+<figure id="f6"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-6.jpg" width="786" height="360" alt="Figure 6: panels (a) Three Gaussian clusters, (b) Swiss Roll"><figcaption><b>Figure 6.</b> Synthetic Datasets</figcaption></figure>
+<p><i>Datasets</i>. Throughout the experiments, we diversified our datasets by selecting manifold, cluster, and hierical datasets. We first experimented with two synthetic datasets, swiss roll and three Gaussian cluter datasets (see S. M. Figure <a href="#f6">6</a>). Thence, we conducted the set of experiments on FACE, MNIST, and 20 Newsgroups datasets. FACE and MNIST with single digits (MNIST1) fall under manifold datasets and MNIST and 20 Newsgroups fall under cluster and hierical cluster datasets.</p>
+<ul>
+<li>FACE contains 698 64 x 64 face images. The face varies smoothly with respect to light intensities and poses. The face dataset used in isomap paper [<a href="#r18">18</a>]. We use face dataset as a manifold dataset.</li>
+<li>MNIST consists of 28 x 28 handwritten digits dataset with digits from 0 to 9. MNIST data points were projected down to \(30\) features using PCA. We used MNIST as both clustering and manifold datasets. For clustering dataset, we used 6,000 examples of first five digits (MNIST). For manifold dataset, we used 6,000 examples of digits of ones (MNIST1).</li>
+<li>20-NEWSGROUPS consists of 20 different news genres. Among 20 news genres, some of the genres fall under the same abstract categories. The 20-newsgroup data are represented using bag of words. We used 6,000 new articles that fall under thirteen categories: <i>rec.autos, rec.motorcycles, rec.sport.baseball, rec.sport.hockey, sci.crypt, sci.electronics, sci.med, sci.space, soc.religion.christian, talk.politics.guns, talk.politics.mideast, talk.politics.misc, and talk.religion.misc.</i> Hence, this dataset corresponds to sparse hierarchical clustering dataset.</li>
+</ul>
+<p><i>Optimization</i>. We use gradient decent method with momentum to optimize the \(ft\)-SNE. We decreased the learning rate and momentum overtime as such \(\epsilon_{t+1}=\frac{\epsilon_{t}}{(1+\frac{t}{\rho})}\) and \(\lambda_{t+1}=\frac{\lambda_{t}}{(1+\frac{t}{\eta})}\) where \(\epsilon_{t}\) and \(\lambda_{t}\) are learning rate and momentum, and \(\rho\) and \(\eta\) are learning rate decay and momentum decay parameters. \(t\)-SNE has very tiny gradients in the beginning since all the parameters are intialize in the quite small domain (the initial embeddings are drawn from the Normal distribution with zero mean and \(1*e^{-4}\) standard deviation). However, once the embedding parameters spread, the gradients become relatively large compare to early stage. Thus, the learning rate and momentum require to be adjusted appropriately over different stage of optimization.</p>
+<h3>C.1 More Experimental Results : Synthetic Data Experiments</h3>
+<figure id="f7"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-7.png" width="1119" height="222" alt="Figure 7: panels (a) FN Precision vs. NN Precision"><figcaption><b>Figure 7.</b> Precision-Recall curves for each of the proposed algorithms on all datasets. Each row corresponds to a different dataset, each column to different quantitative criteria, and each line to a different algorithm.</figcaption></figure>
+<figure id="f8"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-8.jpg" width="1093" height="671" alt="Figure 8: panels (a) RKL: α=0, (b) α=0.01, (c) α=0.1, (d) JS: α=0.5, (e) KL: α=1, (f) Perplexity=10, (g) Perplexity=100, (h) Perplexity=500"><figcaption><b>Figure 8.</b> \(t\)-SNE embeddings on three Gaussian clusters</figcaption></figure>
+<figure id="f9"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-9.jpg" width="1093" height="671" alt="Figure 9: panels (a) RKL: α=0, (b) α=0.01, (c) α=0.1, (d) JS: α=0.5, (e) KL: α=1, (f) Perplexity=10, (g) Perplexity=100, (h) Perplexity=500"><figcaption><b>Figure 9.</b> \(t\)-SNE embeddings on Swiss Roll</figcaption></figure>
+<figure id="t4"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.3524</td><td>0.4241</td><td>0.4190</td><td>0.4155</td><td>0.0922</td></tr>
+<tr><td>0.4440</td><td>0.5699</td><td>0.5395</td><td>0.5332</td><td>0.1476</td></tr>
+<tr><td>0.4724</td><td>0.6057</td><td>0.5570</td><td>0.5546</td><td>0.2349</td></tr>
+<tr><td>0.4603</td><td>0.5687</td><td>0.5220</td><td>0.5217</td><td>0.3007</td></tr>
+<tr><td>0.4407</td><td>0.5234</td><td>0.4843</td><td>0.4843</td><td>0.3222</td></tr>
+<tr><td>0.4202</td><td>0.4798</td><td>0.4491</td><td>0.4503</td><td>0.3350</td></tr>
+<tr><td>0.4016</td><td>0.4413</td><td>0.4189</td><td>0.4210</td><td>0.3420</td></tr>
+<tr><td>0.3836</td><td>0.4090</td><td>0.3939</td><td>0.3964</td><td>0.3449</td></tr>
+<tr><td>0.3667</td><td>0.3814</td><td>0.3722</td><td>0.3745</td><td>0.3446</td></tr>
+</tbody></table><figcaption><b>Table 4.</b> F-Score on X-Y MNIST</figcaption></figure>
+<figure id="t5"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.4019</td><td>0.4186</td><td>0.4156</td><td>0.4115</td><td>0.2112</td></tr>
+<tr><td>0.5648</td><td>0.6446</td><td>0.6216</td><td>0.6197</td><td>0.2919</td></tr>
+<tr><td>0.6236</td><td>0.7534</td><td>0.7200</td><td>0.7146</td><td>0.3505</td></tr>
+<tr><td>0.5865</td><td>0.6970</td><td>0.6793</td><td>0.6764</td><td>0.3674</td></tr>
+<tr><td>0.5354</td><td>0.6207</td><td>0.6105</td><td>0.6095</td><td>0.3689</td></tr>
+<tr><td>0.4870</td><td>0.5447</td><td>0.5441</td><td>0.5412</td><td>0.3642</td></tr>
+<tr><td>0.4464</td><td>0.4841</td><td>0.4862</td><td>0.4826</td><td>0.3573</td></tr>
+</tbody></table><figcaption><b>Table 5.</b> F-Score on X-Y FACE</figcaption></figure>
+<figure id="t6"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.4795</td><td>0.4444</td><td>0.4693</td><td>0.4494</td><td>0.4787</td></tr>
+<tr><td>0.5938</td><td>0.5805</td><td>0.6006</td><td>0.5667</td><td>0.6109</td></tr>
+<tr><td>0.5466</td><td>0.5872</td><td>0.5834</td><td>0.5426</td><td>0.5772</td></tr>
+<tr><td>0.4891</td><td>0.5334</td><td>0.5256</td><td>0.4895</td><td>0.5200</td></tr>
+<tr><td>0.4457</td><td>0.4868</td><td>0.4783</td><td>0.4494</td><td>0.4742</td></tr>
+<tr><td>0.4149</td><td>0.4495</td><td>0.4409</td><td>0.4186</td><td>0.4391</td></tr>
+<tr><td>0.3925</td><td>0.4180</td><td>0.4103</td><td>0.3950</td><td>0.4112</td></tr>
+<tr><td>0.3749</td><td>0.3920</td><td>0.3856</td><td>0.3757</td><td>0.3879</td></tr>
+<tr><td>0.3597</td><td>0.3699</td><td>0.3657</td><td>0.3595</td><td>0.3688</td></tr>
+</tbody></table><figcaption><b>Table 6.</b> F-Score on X-Y MNIST</figcaption></figure>
+<figure id="t7"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.3996</td><td>0.3665</td><td>0.3922</td><td>0.3989</td><td>0.2637</td></tr>
+<tr><td>0.4256</td><td>0.4108</td><td>0.4328</td><td>0.4331</td><td>0.3703</td></tr>
+<tr><td>0.3820</td><td>0.3933</td><td>0.4001</td><td>0.3964</td><td>0.4466</td></tr>
+<tr><td>0.3387</td><td>0.3569</td><td>0.3559</td><td>0.3526</td><td>0.4633</td></tr>
+<tr><td>0.3062</td><td>0.3209</td><td>0.3188</td><td>0.3163</td><td>0.4599</td></tr>
+<tr><td>0.2796</td><td>0.2899</td><td>0.2877</td><td>0.2862</td><td>0.4476</td></tr>
+<tr><td>0.2562</td><td>0.2626</td><td>0.2610</td><td>0.2594</td><td>0.4297</td></tr>
+<tr><td>0.2346</td><td>0.2380</td><td>0.2370</td><td>0.2357</td><td>0.4076</td></tr>
+<tr><td>0.2145</td><td>0.2162</td><td>0.2157</td><td>0.2148</td><td>0.3824</td></tr>
+</tbody></table><figcaption><b>Table 7.</b> F-Score on X-Y NEWS</figcaption></figure>
+<figure id="t8"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.4317</td><td>0.3411</td><td>0.3456</td><td>0.2431</td><td>0.4395</td></tr>
+<tr><td>0.4686</td><td>0.3825</td><td>0.3823</td><td>0.2977</td><td>0.4889</td></tr>
+<tr><td>0.4297</td><td>0.3635</td><td>0.3638</td><td>0.3157</td><td>0.4493</td></tr>
+<tr><td>0.3747</td><td>0.3259</td><td>0.3280</td><td>0.3066</td><td>0.3838</td></tr>
+<tr><td>0.3265</td><td>0.2932</td><td>0.2941</td><td>0.2914</td><td>0.3320</td></tr>
+<tr><td>0.2867</td><td>0.2635</td><td>0.2659</td><td>0.2728</td><td>0.2919</td></tr>
+<tr><td>0.2553</td><td>0.2403</td><td>0.2421</td><td>0.2532</td><td>0.2614</td></tr>
+<tr><td>0.2306</td><td>0.2218</td><td>0.2222</td><td>0.2336</td><td>0.2373</td></tr>
+<tr><td>0.2111</td><td>0.2065</td><td>0.2061</td><td>0.2149</td><td>0.2177</td></tr>
+</tbody></table><figcaption><b>Table 8.</b> F-Score on X-Y IMAGENET SBOW</figcaption></figure>
+<figure id="t9"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.1444</td><td>0.1461</td><td>0.1482</td><td>0.1464</td><td>0.0930</td></tr>
+<tr><td>0.2220</td><td>0.2318</td><td>0.2370</td><td>0.2327</td><td>0.1434</td></tr>
+<tr><td>0.3012</td><td>0.3284</td><td>0.3262</td><td>0.3217</td><td>0.2043</td></tr>
+<tr><td>0.3322</td><td>0.3511</td><td>0.3585</td><td>0.3524</td><td>0.2405</td></tr>
+<tr><td>0.3421</td><td>0.3401</td><td>0.3652</td><td>0.3596</td><td>0.2645</td></tr>
+<tr><td>0.3431</td><td>0.3267</td><td>0.3615</td><td>0.3557</td><td>0.2807</td></tr>
+<tr><td>0.3396</td><td>0.3171</td><td>0.3531</td><td>0.3486</td><td>0.2915</td></tr>
+<tr><td>0.3337</td><td>0.3068</td><td>0.3423</td><td>0.3384</td><td>0.2965</td></tr>
+<tr><td>0.3249</td><td>0.3015</td><td>0.3278</td><td>0.3261</td><td>0.2983</td></tr>
+</tbody></table><figcaption><b>Table 9.</b> F-Score on X-Z FACE</figcaption></figure>
+<figure id="t10"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.3872</td><td>0.3503</td><td>0.3810</td><td>0.3686</td><td>0.3783</td></tr>
+<tr><td>0.6137</td><td>0.5269</td><td>0.6007</td><td>0.5622</td><td>0.5967</td></tr>
+<tr><td>0.7238</td><td>0.6128</td><td>0.7023</td><td>0.6584</td><td>0.6884</td></tr>
+<tr><td>0.7531</td><td>0.6406</td><td>0.7246</td><td>0.6958</td><td>0.7054</td></tr>
+<tr><td>0.6903</td><td>0.5974</td><td>0.6649</td><td>0.6826</td><td>0.6524</td></tr>
+<tr><td>0.6027</td><td>0.5379</td><td>0.5795</td><td>0.6224</td><td>0.5698</td></tr>
+<tr><td>0.5277</td><td>0.4850</td><td>0.5073</td><td>0.5537</td><td>0.4989</td></tr>
+<tr><td>0.4667</td><td>0.4344</td><td>0.4472</td><td>0.4940</td><td>0.4414</td></tr>
+<tr><td>0.4186</td><td>0.3923</td><td>0.3994</td><td>0.4448</td><td>0.3958</td></tr>
+</tbody></table><figcaption><b>Table 10.</b> F-Score on X-Z MNIST</figcaption></figure>
+<figure id="t11"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.0066</td><td>0.0076</td><td>0.0074</td><td>0.0076</td><td>0.0069</td></tr>
+<tr><td>0.0036</td><td>0.0041</td><td>0.0038</td><td>0.0040</td><td>0.0034</td></tr>
+<tr><td>0.0018</td><td>0.0020</td><td>0.0020</td><td>0.0020</td><td>0.0018</td></tr>
+<tr><td>0.0013</td><td>0.0014</td><td>0.0015</td><td>0.0015</td><td>0.0014</td></tr>
+<tr><td>0.0011</td><td>0.0011</td><td>0.0012</td><td>0.0012</td><td>0.0013</td></tr>
+<tr><td>0.0011</td><td>0.0010</td><td>0.0011</td><td>0.0011</td><td>0.0011</td></tr>
+<tr><td>0.0010</td><td>0.0009</td><td>0.0010</td><td>0.0009</td><td>0.0011</td></tr>
+<tr><td>0.0010</td><td>0.0009</td><td>0.0009</td><td>0.0009</td><td>0.0010</td></tr>
+<tr><td>0.0010</td><td>0.0009</td><td>0.0009</td><td>0.0009</td><td>0.0010</td></tr>
+</tbody></table><figcaption><b>Table 11.</b> F-Score on X-Z NEWS</figcaption></figure>
+<figure id="t12"><table><thead>
+<tr><th>KL</th><th>RKL</th><th>JS</th><th>HL</th><th>CH</th></tr>
+</thead>
+<tbody>
+<tr><td>0.0063</td><td>0.0051</td><td>0.0044</td><td>0.0052</td><td>0.0043</td></tr>
+<tr><td>0.0025</td><td>0.0021</td><td>0.0025</td><td>0.0027</td><td>0.0023</td></tr>
+<tr><td>0.0016</td><td>0.0014</td><td>0.0017</td><td>0.0018</td><td>0.0014</td></tr>
+<tr><td>0.0012</td><td>0.0013</td><td>0.0013</td><td>0.0013</td><td>0.0011</td></tr>
+<tr><td>0.0010</td><td>0.0011</td><td>0.0011</td><td>0.0011</td><td>0.0010</td></tr>
+<tr><td>0.0009</td><td>0.0009</td><td>0.0009</td><td>0.0009</td><td>0.0009</td></tr>
+<tr><td>0.0008</td><td>0.0008</td><td>0.0008</td><td>0.0008</td><td>0.0008</td></tr>
+<tr><td>0.0007</td><td>0.0007</td><td>0.0007</td><td>0.0007</td><td>0.0007</td></tr>
+<tr><td>0.0006</td><td>0.0006</td><td>0.0007</td><td>0.0006</td><td>0.0007</td></tr>
+</tbody></table><figcaption><b>Table 12.</b> F-Score on X-Z IMAGENET SBOW</figcaption></figure>
+<h3>C.2 More Experimental Results : Optimization of the primal form versus variational form (Duality Gap) Analysis</h3>
+<figure id="t13"><table><thead>
+<tr><th></th><th>KL-SNE</th><th colspan="3">\(v\)KL-SNE</th></tr>
+</thead>
+<tbody>
+<tr><th>Data</th><th>-</th><td>vSNE 20 hids</td><td>vSNE 10-20 hids</td><td>vSNE 5-10-20 hids</td></tr>
+<tr><th>MNIST (Digit 1)</th><th>294s</th><td>230.1s</td><td><b>196.17s</b></td><td>217.3s</td></tr>
+<tr><th>MNIST</th><th>1280s</th><td>1239.84s</td><td><b>972.72s</b></td><td>1171.05s</td></tr>
+<tr><th>News</th><th><b>505.8s</b></th><td>2003.48s</td><td>1910.08s</td><td>1676.73s</td></tr>
+</tbody></table><figcaption><b>Table 13.</b> Amount of time for \(v\)KL-SNE to achieve same level of loss as KL-SNE</figcaption></figure>
+<figure id="f10"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-10.png" width="400" height="461" alt="Figure 10"><figcaption><b>Figure 10.</b> Discriminant Architecture</figcaption></figure>
+<figure id="f11"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-11.png" width="1120" height="793" alt="Figure 11: panels (a) CS-SNE, (b) JS-SNE, (c) KL-SNE, (d) MNIST, (e) MNIST1, (f) NEWS, (g) Chi-Square, (h) MNIST1, (i) NEWS, (j) Jensen-Shannon"><figcaption><b>Figure 11.</b> Log \(ft\)-SNE criterion during optimization for different choices of \(J\) and \(K\) on MNIST, MNIST1, and NEWS. Two hidden layer (10-20) deep ReLU neural network was used as the discriminator and perplexity was set to 2,000.</figcaption></figure>
+<figure id="f12"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-12.png" width="1105" height="326" alt="Figure 12: panels (a) KL-SNE, (b) JS-SNE, (c) RKL-SNE"><figcaption><b>Figure 12.</b> \(ft\)-SNE Loss with respect to different perplexities on three Gaussian cluster and swiss roll datasets.</figcaption></figure>
+<figure id="f13"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-13.png" width="1117" height="304" alt="Figure 13: panels (a) MNIST1, (b) NEWS, (c) Chi-Square, (d) MNIST1, (e) NEWS, (f) Jensen-Shannon"><figcaption><b>Figure 13.</b> \(ft\)-SNE and \(vft\)-SNE Loss with respect to different perplexities MNIST1 and NEWS.</figcaption></figure>
+<h4>C.2.1 More Experimental Results with different discriminant functions</h4>
+<p><i>Architecture</i> Optimizing under \(vf\)-SNE require having a discriminant function. Throughout the experiments, we used deep neural network the discriminator, The architecture tology is defined as \(D(x_{i},x_{j})=g([f(x_{i})+f(x_{j});f(x_{i})\odot f(x_{j})])\) (depicted in S. M. Figure <a href="#f10">10</a>). \(f(\cdot)\) is the neural network that encodes the pair of data points, \(f(x)\) and \(f(y)\), and \(g(\cdot)\) is the neural network that takes \([f(x)+f(y);f(x)\odot f(y)]\) and outputs the score value. Our architecture is invariant to the ordering of data points (i.e., \(D(x_{i},x_{j})=D(x_{j},x_{i})\)). We used 10 hidden layers and 20 hidden layers for \(f(\cdot)\) and \(g(\cdot)\) in the experiments except when we experiments with expressibility of discriminant function.</p>
+<figure id="f14"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-14.png" width="1100" height="271" alt="Figure 14"><figcaption><b>Figure 14.</b> Discriminant Architecture : # of Hidden Layer Size</figcaption></figure>
+<figure id="f15"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-15.png" width="1105" height="394" alt="Figure 15"><figcaption><b>Figure 15.</b> Discriminant Architecture : # of Hidden Layer Depth</figcaption></figure>
+<figure id="f16"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-16.png" width="1094" height="756" alt="Figure 16: panels (a) KL-SNE, (b) JS-SNE, (c) CS-SNE, (d) Varying discriminator network width, (e) KL-SNE, (f) JS-SNE, (g) CS-SNE, (h) Varying discrimnator network depth"><figcaption><b>Figure 16.</b> Log \(ft\)-SNE criterion during optimization for different discriminator network architectures on MNIST. In (a), we compare two-layer networks of different widths (legend indicates number of units in first and second hidden layers). In (b), we compare networks with different depths (legend indicates number of units in each hidden layer). The number of updates were set to J:K=10:10 and perplexity was set to 2,000.</figcaption></figure>
+<figure id="f17"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-17.png" width="1113" height="347" alt="Figure 17: panels (a) MNIST1, (b) NEWS, (c) CS-SNE, (d) MNIST1, (e) NEWS, (f) JS-SNE"><figcaption><b>Figure 17.</b> Log \(ft\)-SNE criterion during optimization for different discriminator network architectures of different widths on MNIST.</figcaption></figure>
+<h2>Appendix D Embeddings</h2>
+<p>Figure <a href="#f18">18</a> presnets the embeddings of KL-SNE and RKL-SNE. Note that KL-SNE generates spurious clusters on the bottom left of the embeddings, whereas RKL-SNE generated smooth embeddigns that captures the manifold structure. Note that in practice, we do not want to generate such a spurious cluster because the practitioners can misinterpret the visualization of the dataset.</p>
+<figure id="f18"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-18.jpg" width="1130" height="1105" alt="Figure 18: panels (a) RKL-SNE, (b) RKL-SNE"><figcaption><b>Figure 18.</b> Face Embeddings with KL and RKL-SNE</figcaption></figure>
+<figure id="f19"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-19.jpg" width="1093" height="462" alt="Figure 19: panels (a) KL-SNE, (b) RKL-SNE, (c) JS-SNE, (d) HL-SNE, (e) CH-SNE, (f) Coloured based on pose 1, (g) KL-SNE, (h) RKL-SNE, (i) JS-SNE, (j) HL-SNE, (k) CH-SNE, (l) Coloured based on pose 2"><figcaption><b>Figure 19.</b> Face Embeddings using \(ft\)-SNE. Perplexity=300</figcaption></figure>
+<figure id="f20"><img src="figures/2018-im-stochastic-neighbor-embedding-under-f-20.jpg" width="1093" height="190" alt="Figure 20: panels (a) KL-SNE, (b) RKL-SNE, (c) JS-SNE, (d) HL-SNE, (e) CH-SNE"><figcaption><b>Figure 20.</b> MNIST Embeddings using \(f\)-SNE. Perplexity: 2000 &amp; Step: 2000</figcaption></figure>
+</main>
+<script src="../katex/katex.js?v=361df174"></script>
+<script src="../scripts/math.js?v=a4779734"></script>
+</body>
+</html>

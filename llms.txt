@@ -1,6 +1,6 @@
 # Branson Lab papers
 
-Papers from Kristin Branson's lab, with links to the full PDFs and supplements. A few supplements are Word documents.
+Papers from Kristin Branson's lab, with links to the full PDFs and supplements.
 
 ## Neurodata Without Boredom: Benchmarking Agentic AI for Data Reuse
 
@@ -106,7 +106,7 @@ H. Chiu, A. A. Robie, K. Branson, T. Vippa, S. Epstein, G. M. Rubin, D. J. Ander
 eLife, 2025
 
 - [PDF](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to.pdf)
-- [Supplement](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to-supplement.docx)
+- [Supplement](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to-supplement.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.88598.3)
 - [Code](https://github.com/ceschretter/Chiu2025_Persistence_BehavioralAnalysis)
 
@@ -152,7 +152,7 @@ C. E. Schretter, T. H. Sten, N. Klapoetke, M. Shao, A. Nern, M. Dreher, D. Bushe
 Nature, vol. 637, pp. 646-653, 2024
 
 - [PDF](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using.pdf)
-- [Supplement](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using-supplement.docx)
+- [Supplement](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/s41586-024-08255-6)
 - [Code](https://github.com/ceschretter/SocialState2024_Code)
 - [Data](https://doi.org/10.25378/janelia.26847772)
@@ -207,7 +207,7 @@ C. E. Schretter, Y. Aso, M. Dreher, A. A. Robie, M.-J. Dolan, N. Chen, M. Ito, T
 eLife, vol. 9, p. e58942, 2020
 
 - [PDF](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry.pdf)
-- [Supplement](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry-supplement.docx)
+- [Supplement](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry-supplement.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.58942)
 - [Data](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE158748)
 

@@ -23,7 +23,10 @@ h2 { font-size: clamp(21px, 1.8vw, 25px); line-height: 1.45; }
 h3 { font-size: 18px; line-height: 1.45; }
 a { color: var(--blue); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--bright); outline-offset: 2px; }
-canvas { display: block; width: 100%; }
+canvas { display: block; width: 100%; background: center / contain no-repeat; }      /* the still picture, see scripts/page.js */
+canvas[data-above], .walk canvas { background-size: auto 100%; }
+canvas[data-above]:not([data-follow]), .walk canvas { background-position: right; }
+canvas.live { background: none !important; }
 
 .eyebrow { font: 700 14px/1.5 Cabin, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--blue); }
 .button { display: inline-block; background: var(--blue); color: #fff; font: 400 17px/1.4 var(--serif); padding: 11px 26px; text-decoration: none; }
@@ -83,8 +86,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
 .moving.walker canvas { height: clamp(130px, 14vw, 210px); }
 
 /* homepage title */
-.title { background: var(--dark); color: #fff; }
+.title { position: relative; background: var(--dark); color: #fff; }
 .title .bar { color: #fff; }
+.motion { position: absolute; z-index: 2; right: clamp(24px, 3vw, 56px); bottom: 18px; padding: 4px; border: 1px solid rgb(255 255 255 / .55); border-radius: 50%; background: none; color: #fff; cursor: pointer; }      /* pauses the animations */
+.motion:hover { background: rgb(255 255 255 / .14); }
+.motion svg { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .motion { display: none; } }
 .lead { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(28px, 4vw, 56px); align-items: center; max-width: 1280px; margin: 0 auto; padding: 0 32px 40px; }
 .lead canvas { aspect-ratio: 1; }
 .lead h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 1.1; }
@@ -270,6 +277,7 @@ footer nav .contact:hover { background: var(--line); text-decoration: none; }
   .lead canvas { max-width: 420px; margin: 0 auto; }
   .lead h1 { font-size: clamp(40px, 12vw, 64px); }
   .inner .lead { grid-template-columns: 1fr; }
+  .motion { top: 84px; bottom: auto; }
   .inner .lead canvas { max-width: 200px; }
   .inner .lead canvas[data-mouse] { max-width: 260px; margin: -30px auto; }
   .split, .beside, .themes, .tiles, .person, .about, .offer, .project > div { grid-template-columns: 1fr; }

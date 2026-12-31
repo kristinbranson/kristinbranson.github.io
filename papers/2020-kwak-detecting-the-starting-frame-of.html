@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detecting the starting frame of actions in video</title>
+<meta name="citation_title" content="Detecting the starting frame of actions in video">
+<meta name="citation_author" content="I. S. Kwak">
+<meta name="citation_author" content="D. Kriegman">
+<meta name="citation_author" content="K. Branson">
+<meta name="citation_publication_date" content="2020">
+<meta name="citation_pdf_url" content="https://kristinbranson.github.io/papers/2020-kwak-detecting-the-starting-frame-of.pdf">
+<link rel="canonical" href="https://kristinbranson.github.io/papers/2020-kwak-detecting-the-starting-frame-of.html">
+<link rel="alternate" type="application/pdf" href="2020-kwak-detecting-the-starting-frame-of.pdf" title="PDF">
+<link rel="icon" href="../pictures/favicon.svg?v=dddfd0be" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=c3ca9909">
+<link rel="stylesheet" href="../arxiv.css?v=9d3cbd1d">
+<link rel="stylesheet" href="../papers.css?v=7e59dd46">
+</head>
+<body>
+<header class="paper-head">
+<p><a href="../publications.html#2020-kwak-detecting-the-starting-frame-of">Branson Lab publications</a></p>
+<p class="venue">WACV, 2020</p>
+<p class="files"><a class="file main" href="2020-kwak-detecting-the-starting-frame-of.pdf">PDF <span>(0.9 MB)</span></a><a class="file" href="2020-kwak-detecting-the-starting-frame-of-arxiv.pdf">Longer arXiv version <span>(5.0 MB)</span></a><a class="link" href="https://doi.org/10.1109/WACV45572.2020.9093405">Publication page</a><a class="link" href="https://github.com/iskwak/DetetctingActionStarts">Code</a><a class="link" href="https://research.janelia.org/bransonlab/MouseReachData/">Data</a></p>
+<p class="venue">This is the HTML version from <a href="https://arxiv.org/html/1906.03340v2">arXiv</a> (arXiv:1906.03340v2 [cs.CV] 17 Jan 2020; license: arXiv.org perpetual non-exclusive license). The PDF is the official version.</p>
+</header>
+<main class="ltx_page_content">
+<article class="ltx_document ltx_authors_1line">
+<h1 class="ltx_title ltx_title_document">Detecting the Starting Frame of Actions in Video</h1>
+<div class="ltx_authors">
+<span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Iljung S. Kwak
+</span><span class="ltx_author_notes"><span class="ltx_author_notes_content">
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>UC, San Diego
+</span>
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>Janelia Research Campus
+</span>
+<span class="ltx_contact ltx_role_email"><span class="ltx_contact_name">Email: </span><a href="mailto:"><span id="id1" class="ltx_text ltx_font_typewriter" style="font-size:90%;">kwaki@janelia.hhmi.org</span></a>
+</span></span></span></span>
+<span class="ltx_author_before">  </span><span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Jian-Zhong Guo
+</span><span class="ltx_author_notes"><span class="ltx_author_notes_content">
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>Janelia Research Campus
+</span>
+<span class="ltx_contact ltx_role_email"><span class="ltx_contact_name">Email: </span><a href="mailto:"><span id="id2" class="ltx_text ltx_font_typewriter" style="font-size:90%;">guoj@janelia.hhmi.org</span></a>
+</span></span></span></span>
+<span class="ltx_author_before">  </span><span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Adam Hantman
+</span><span class="ltx_author_notes"><span class="ltx_author_notes_content">
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>Janelia Research Campus
+</span>
+<span class="ltx_contact ltx_role_email"><span class="ltx_contact_name">Email: </span><a href="mailto:"><span id="id3" class="ltx_text ltx_font_typewriter" style="font-size:90%;">hantmana@janelia.hhmi.org</span></a>
+</span></span></span></span>
+<span class="ltx_author_before">  </span><span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">David Kriegman
+</span><span class="ltx_author_notes"><span class="ltx_author_notes_content">
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>UC, San Diego
+</span>
+<span class="ltx_contact ltx_role_email"><span class="ltx_contact_name">Email: </span><a href="mailto:"><span id="id4" class="ltx_text ltx_font_typewriter" style="font-size:90%;">kriegman@cs.ucsd.edu</span></a>
+</span></span></span></span>
+<span class="ltx_author_before">  </span><span class="ltx_creator ltx_role_author">
+<span class="ltx_personname">Kristin Branson
+</span><span class="ltx_author_notes"><span class="ltx_author_notes_content">
+<span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation: </span>Janelia Research Campus
+</span>
+<span class="ltx_contact ltx_role_email"><span class="ltx_contact_name">Email: </span><a href="mailto:"><span id="id5" class="ltx_text ltx_font_typewriter" style="font-size:90%;">bransonk@janelia.hhmi.org</span></a>
+</span></span></span></span></div>
+
+<div id="abstract1" class="ltx_abstract"><h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+    
+<p id="abstract1.1" class="ltx_p">In this work, we address the problem of precisely localizing key frames of an action, for example, the precise time that a pitcher releases a baseball, or the precise time that a crowd begins to applaud. Key frame localization is a largely overlooked and important action-recognition problem, for example in the field of neuroscience, in which we would like to understand the neural activity that produces the start of a bout of an action. To address this problem, we introduce a novel structured loss function that properly weights the types of errors that matter in such applications: it more heavily penalizes extra and missed action start detections over small misalignments. Our structured loss is based on the best matching between predicted and labeled action starts. We train recurrent neural networks (RNNs) to minimize differentiable approximations of this loss. To evaluate these methods, we introduce the Mouse Reach Dataset, a large, annotated video dataset of mice performing a sequence of actions. The dataset was collected and labeled by experts for the purpose of neuroscience research. On this dataset, we demonstrate that our method outperforms related approaches and baseline methods using an unstructured loss.</p>
+  
+</div>
+<div class="ltx_pagination ltx_role_newpage"></div>
+<div id="p1" class="ltx_para">
+<p id="p1.1" class="ltx_p"><span id="p1.1.1" class="ltx_text"></span></p>
+</div>
+<section id="S1" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">1 </span>Introduction</h2>
+
+<div id="S1.p1" class="ltx_para">
+<p id="S1.p1.1" class="ltx_p">Video-based action recognition tasks are generally framed in one of two ways. In action classification <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib10" title="" class="ltx_ref">10</a>, <a href="#bib.bib22" title="" class="ltx_ref">22</a>, <a href="#bib.bib8" title="" class="ltx_ref">8</a>]</cite>, the goal is to assign a single category to a trimmed video. In fine-grained action detection or segmentation <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib8" title="" class="ltx_ref">8</a>, <a href="#bib.bib2" title="" class="ltx_ref">2</a>]</cite>, the goal is to assign a category to each frame in the video. In this work, we focus on the relatively unexplored problem of detecting and classifying key frames, such as the starts of action bouts.</p>
+</div>
+<figure id="S1.F1" class="ltx_figure"><img src="figures/2020-kwak-detecting-the-starting-frame-of/StructuredBehaviorSequencePrediction_OverviewFig_v3_ver.png" id="S1.F1.g1" class="ltx_graphics ltx_centering ltx_img_square" style="aspect-ratio:666/617;" width="666" height="617" alt="Refer to caption">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 1: </span>(a) In this neuroscience experiment, a mouse has been trained to reach for a food pellet. This movement consists of a sequence of actions: lift, hand-open, grab, supinate, pellet at-mouth, and chewing <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib7" title="" class="ltx_ref">7</a>]</cite>. (b) A fundamental goal in systems neuroscience is to associate patterns of neural activity (top) with the behaviors it causes (bottom), e.g. spiking in several of the recorded cortical neurons precedes the onset of lift. Colors indicate different behaviors, and saturation indicates annotator confidence. Confidence changes are sharper at action starts than ends, as starts are usually associated with large accelerations, e.g. pinpointing the start of a lift is much easier than pinpointing its end. (c) Given a sequence of labeled frames (Labels), a per-frame loss prefers multiple or missed detections (Prediction 1) to a small temporal offset in the predictions (Prediction 2). The structured losses proposed in this work are designed to instead heavily penalize extra or missed detections. Error plots (black) show the error accrued on each frame.</figcaption>
+</figure>
+<div id="S1.p2" class="ltx_para">
+<p id="S1.p2.1" class="ltx_p">This is an important problem for many computer-vision applications, including neuroscience research. A fundamental goal in neuroscience is to understand the neural activity patterns that produce behavior. To do this, researchers localize the <span id="S1.p2.1.1" class="ltx_text ltx_font_italic">starts</span> of bouts of actions, then examine neural activity just prior to this <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib16" title="" class="ltx_ref">16</a>]</cite> (Figure <a href="#S1.F1" title="Figure 1 ‣ 1 Introduction ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>a-b). In this work, we focus on detecting action starts, although the proposed methods could be applied to any identified key frame in an action bout.</p>
+</div>
+<div id="S1.p3" class="ltx_para">
+<p id="S1.p3.1" class="ltx_p">Videos often contain many bouts of the same action, which can happen one after the other, e.g. individual strides while walking, or multiple attempts to grab an object. In such applications, extra action start detections (false positives) or missing action start detections (false negatives) are much more costly than a predicted start offset from the true start by a small number of frames. Using an unstructured, per-frame error between the true and predicted action starts would incorrectly penalize a detection being offset by a small number of frames from the ground truth <span id="S1.p3.1.1" class="ltx_text ltx_font_italic">more</span> than having a false positive or negative (Figure <a href="#S1.F1" title="Figure 1 ‣ 1 Introduction ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>c). In this work, we propose a structured loss that involves finding the best match between action start predictions and labels, allowing us to properly weight each of these types of errors. We propose using a recurrent neural network (RNN) to minimize this structured loss using gradient descent. As this loss is not differentiable, we also propose to minimize a differentiable proxy based on the Earth Mover’s Distance (EMD).</p>
+</div>
+<div id="S1.p4" class="ltx_para">
+<p id="S1.p4.1" class="ltx_p">We introduce a new video data set, The Mouse Reach Dataset, that has been annotated with the starting frames of a set of behaviors. This data set consists of videos of mice performing a task that starts with reaching for a food pellet and ends with chewing that pellet; when successful, the task consists of a sequence of six actions (Figure <a href="#S1.F1" title="Figure 1 ‣ 1 Introduction ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>a). The sequence has strong temporal structure that can be exploited by an RNN, but can also vary substantially. Actions may be repeated, such as when a mouse fails to grab the food pellet on the first attempt and then tries again. These action categories were chosen by biologists, and their starts can be consistently identified. Furthermore, reaching tasks are often used in rodents and primates to study motor control, learning, and adaptation, and tools for automatic quantification of reach behavior would have immediate impact on neuroscience research <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib28" title="" class="ltx_ref">28</a>, <a href="#bib.bib7" title="" class="ltx_ref">7</a>, <a href="#bib.bib17" title="" class="ltx_ref">17</a>, <a href="#bib.bib12" title="" class="ltx_ref">12</a>]</cite>.</p>
+</div>
+<div id="S1.p5" class="ltx_para">
+<p id="S1.p5.1" class="ltx_p">We show that an RNN trained to minimize either of our structured losses outperforms an RNN trained to minimize the unstructured per-frame loss. Furthermore, our method outperforms a recently developed, competing algorithm for action start detection <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite>. We also show that our proposed method outperforms baseline and competing methods on the THUMOS’14 data set <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib9" title="" class="ltx_ref">9</a>]</cite>.</p>
+</div>
+<div id="S1.p6" class="ltx_para">
+<p id="S1.p6.1" class="ltx_p">In summary, we introduce a novel structured loss function and show how RNNs can be used to minimize this, and contribute a new, real-world dataset for fine-grained action start detection that has been annotated in the course of neuroscience research. We describe our algorithm in Sec. <a href="#S3" title="3 Methods ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3</span></a>, our dataset in Sec. <a href="#S5" title="5 The Mouse Reach Dataset ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5</span></a>, and experimental results in Sect. <a href="#S6" title="6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">6</span></a>.</p>
+</div>
+</section>
+<section id="S2" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">2 </span>Related Work</h2>
+
+<div id="S2.p1" class="ltx_para">
+<p id="S2.p1.1" class="ltx_p">Our work has many similarities to fine-grained action detection, in which the goal is to categorize the action at each frame. We emphasize that our error criterion differs from these approaches. In fine-grained action detection, to incorporate the temporal context, 3D convolutional networks and recurrent networks have been used to detect actions <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib18" title="" class="ltx_ref">18</a>, <a href="#bib.bib29" title="" class="ltx_ref">29</a>, <a href="#bib.bib21" title="" class="ltx_ref">21</a>, <a href="#bib.bib27" title="" class="ltx_ref">27</a>]</cite>. Following the success of region proposals <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib25" title="" class="ltx_ref">25</a>, <a href="#bib.bib15" title="" class="ltx_ref">15</a>]</cite> for object detection, algorithms for proposing temporal segments for action classification have been developed <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib6" title="" class="ltx_ref">6</a>, <a href="#bib.bib5" title="" class="ltx_ref">5</a>]</cite>.</p>
+</div>
+<div id="S2.p2" class="ltx_para">
+<p id="S2.p2.1" class="ltx_p">Fine-grained action detection algorithms have leveraged feature representations first developed for trimmed action recognition <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib27" title="" class="ltx_ref">27</a>, <a href="#bib.bib5" title="" class="ltx_ref">5</a>, <a href="#bib.bib6" title="" class="ltx_ref">6</a>]</cite>. Large-scale action recognition datasets <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib3" title="" class="ltx_ref">3</a>, <a href="#bib.bib10" title="" class="ltx_ref">10</a>]</cite> have helped produce strong representations of short video snippets, which then can be used by detection algorithms. 3D convolutional networks leverage lessons learned from successful image recognition networks <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib24" title="" class="ltx_ref">24</a>]</cite> and simultaneously learn appearance and motion information. Recurrent models, such as LSTMs, have been used to model long range temporal relationships <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib10" title="" class="ltx_ref">10</a>]</cite>. More recently, two stream networks <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib20" title="" class="ltx_ref">20</a>, <a href="#bib.bib26" title="" class="ltx_ref">26</a>, <a href="#bib.bib3" title="" class="ltx_ref">3</a>]</cite> have been successful at action recognition. In our work we use two-stream feature representations as inputs to our detection model.</p>
+</div>
+<div id="S2.p3" class="ltx_para">
+<p id="S2.p3.1" class="ltx_p">Online detection of action start (ODAS) <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite> is the most similar past work to ours. In ODAS, the goal is to accurately detect the start of an action for use in real-time systems. In contrast, our work focuses on offline detection of action starts to understand the causes of behaviors, for example to understand the neural activity that produced a behavior. Both offline and online start detection have similar difficulties in label sparsity. In this work, we provide a dataset for which the accuracy of the action start labels was the main focus in dataset creation. Our dataset will be useful for both online and offline action start detection research.</p>
+</div>
+<figure id="S2.F2" class="ltx_figure"><img src="figures/2020-kwak-detecting-the-starting-frame-of/mousegrab.png" id="S2.F2.g1" class="ltx_graphics ltx_centering ltx_img_landscape" style="aspect-ratio:651/242;" width="651" height="242" alt="Refer to caption">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 2: </span>Our dataset contains two recorded views of the mouse, one from the side (left) and one from in front of the mouse (right). In this pair of frames, the mouse is attempting to grab a food pellet.</figcaption>
+</figure>
+</section>
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">3 </span>Methods</h2>
+
+<section id="S3.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.1 </span>Problem Formulation</h3>
+
+<div id="S3.SS1.p1" class="ltx_para">
+<p id="S3.SS1.p1.1" class="ltx_p">Let <math id="S3.SS1.p1.m1" class="ltx_Math" alttext="\mathbf{X}=[x^{1},x^{2},...,x^{T}]" display="inline" intent=":literal"><semantics><mrow><mi>𝐗</mi><mo>=</mo><mrow><mo stretchy="false">[</mo><mrow><msup><mi>x</mi><mn>1</mn></msup><mo>,</mo><msup><mi>x</mi><mn>2</mn></msup><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msup><mi>x</mi><mi>T</mi></msup></mrow><mo stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{X}=[x^{1},x^{2},...,x^{T}]</annotation></semantics></math> be a sequence of <math id="S3.SS1.p1.m2" class="ltx_Math" alttext="T" display="inline" intent=":literal"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> video frames, where <math id="S3.SS1.p1.m3" class="ltx_Math" alttext="x^{t}\in\mathbf{R}^{d}" display="inline" intent=":literal"><semantics><mrow><msup><mi>x</mi><mi>t</mi></msup><mo>∈</mo><msup><mi>𝐑</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x^{t}\in\mathbf{R}^{d}</annotation></semantics></math> is the feature representation of each frame. The goal of our work is to predict, for each frame <math id="S3.SS1.p1.m4" class="ltx_Math" alttext="t" display="inline" intent=":literal"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> and behavior <math id="S3.SS1.p1.m5" class="ltx_Math" alttext="b" display="inline" intent=":literal"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, whether the frame corresponds to the start of a behavior bout (<math id="S3.SS1.p1.m6" class="ltx_Math" alttext="y^{t}_{b}=1" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>y</mi><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y^{t}_{b}=1</annotation></semantics></math>) or not (<math id="S3.SS1.p1.m7" class="ltx_Math" alttext="y^{t}_{b}=0" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>y</mi><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y^{t}_{b}=0</annotation></semantics></math>). Let <math id="S3.SS1.p1.m8" class="ltx_Math" alttext="\mathbf{Y}=[y^{1},y^{2},...,y^{T}]" display="inline" intent=":literal"><semantics><mrow><mi>𝐘</mi><mo>=</mo><mrow><mo stretchy="false">[</mo><mrow><msup><mi>y</mi><mn>1</mn></msup><mo>,</mo><msup><mi>y</mi><mn>2</mn></msup><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msup><mi>y</mi><mi>T</mi></msup></mrow><mo stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{Y}=[y^{1},y^{2},...,y^{T}]</annotation></semantics></math> be the sequence of ground truth labels for <math id="S3.SS1.p1.m9" class="ltx_Math" alttext="X" display="inline" intent=":literal"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>, where <math id="S3.SS1.p1.m10" class="ltx_Math" alttext="y^{t}\in\{0,1\}^{B}" display="inline" intent=":literal"><semantics><mrow><msup><mi>y</mi><mi>t</mi></msup><mo>∈</mo><msup><mrow><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">y^{t}\in\{0,1\}^{B}</annotation></semantics></math> and <math id="S3.SS1.p1.m11" class="ltx_Math" alttext="B" display="inline" intent=":literal"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> is the number of behaviors.</p>
+</div>
+<div id="S3.SS1.p2" class="ltx_para">
+<p id="S3.SS1.p2.1" class="ltx_p">Let <math id="S3.SS1.p2.m1" class="ltx_Math" alttext="\hat{Y}=[\hat{y}^{1},\hat{y}^{2},...,\hat{y}^{T}]" display="inline" intent=":literal"><semantics><mrow><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo>=</mo><mrow><mo stretchy="false">[</mo><mrow><msup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>1</mn></msup><mo>,</mo><msup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>2</mn></msup><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><msup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>T</mi></msup></mrow><mo stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">\hat{Y}=[\hat{y}^{1},\hat{y}^{2},...,\hat{y}^{T}]</annotation></semantics></math> be a predicted sequence of labels. We propose to measure the following structured error. We match behavior starts <math id="S3.SS1.p2.m2" class="ltx_Math" alttext="y^{i}_{b}=1" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>y</mi><mi>b</mi><mi>i</mi></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y^{i}_{b}=1</annotation></semantics></math> with predictions <math id="S3.SS1.p2.m3" class="ltx_Math" alttext="\hat{y}^{j}_{b}=1" display="inline" intent=":literal"><semantics><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>j</mi></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\hat{y}^{j}_{b}=1</annotation></semantics></math>. Each label can be matched with at most one prediction within <math id="S3.SS1.p2.m4" class="ltx_Math" alttext="|i-j|&lt;\tau" display="inline" intent=":literal"><semantics><mrow><mrow><mo stretchy="false">|</mo><mrow><mi>i</mi><mo>−</mo><mi>j</mi></mrow><mo stretchy="false">|</mo></mrow><mo>&lt;</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">|i-j|&lt;\tau</annotation></semantics></math> frames. Labeled starts without a matched predicted start are false negatives (FN) and get a fixed penalty of <math id="S3.SS1.p2.m5" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>. Predicted starts without a matched true start are false positives (FP) and get a fixed penalty <math id="S3.SS1.p2.m6" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.</p>
+</div>
+<div id="S3.SS1.p3" class="ltx_para">
+<p id="S3.SS1.p3.1" class="ltx_p">More formally, let <math id="S3.SS1.p3.m1" class="ltx_Math" alttext="M\in\mathbf{Z}^{T\times B}" display="inline" intent=":literal"><semantics><mrow><mi>M</mi><mo>∈</mo><msup><mi>𝐙</mi><mrow><mi>T</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>B</mi></mrow></msup></mrow><annotation encoding="application/x-tex">M\in\mathbf{Z}^{T\times B}</annotation></semantics></math> be a matching from true to predicted starts, where <math id="S3.SS1.p3.m2" class="ltx_Math" alttext="m^{i}_{b}&gt;0" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>m</mi><mi>b</mi><mi>i</mi></msubsup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m^{i}_{b}&gt;0</annotation></semantics></math> and <math id="S3.SS1.p3.m3" class="ltx_Math" alttext="y^{i}_{b}=1" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>y</mi><mi>b</mi><mi>i</mi></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y^{i}_{b}=1</annotation></semantics></math> means that the true start of behavior <math id="S3.SS1.p3.m4" class="ltx_Math" alttext="b" display="inline" intent=":literal"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> at frame <math id="S3.SS1.p3.m5" class="ltx_Math" alttext="i" display="inline" intent=":literal"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is matched to a predicted start of behavior <math id="S3.SS1.p3.m6" class="ltx_Math" alttext="b" display="inline" intent=":literal"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> at frame <math id="S3.SS1.p3.m7" class="ltx_Math" alttext="m^{i}_{b}" display="inline" intent=":literal"><semantics><msubsup><mi>m</mi><mi>b</mi><mi>i</mi></msubsup><annotation encoding="application/x-tex">m^{i}_{b}</annotation></semantics></math>, and <math id="S3.SS1.p3.m8" class="ltx_Math" alttext="m^{i}_{b}=0" display="inline" intent=":literal"><semantics><mrow><msubsup><mi>m</mi><mi>b</mi><mi>i</mi></msubsup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m^{i}_{b}=0</annotation></semantics></math> indicates that the true start at frame <math id="S3.SS1.p3.m9" class="ltx_Math" alttext="i" display="inline" intent=":literal"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is not matched. Similarly, let <math id="S3.SS1.p3.m10" class="ltx_Math" alttext="\bar{M}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>M</mi><mo>¯</mo></mover><annotation encoding="application/x-tex">\bar{M}</annotation></semantics></math> denote an inverse matching from predictions to labels consistent with <math id="S3.SS1.p3.m11" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. Then, our error criterion can be written as a minimum over matchings <math id="S3.SS1.p3.m12" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>:</p>
+</div>
+<div id="S3.SS1.p4" class="ltx_para">
+<table id="S3.E1" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E1.m1" class="ltx_Math" alttext="\begin{array}[]{rl}Err(Y,\hat{Y})=&amp;\\
+\min_{M}\sum_{tb}&amp;[\underbrace{I(y^{t}_{b}=1)(I(m^{t}_{b}=0)\tau)}_{\text{FN}}+\\
+&amp;\underbrace{I(m^{t}_{b}&gt;0)|t-m^{t}_{b}|}_{\text{TP}})+\\
+&amp;\underbrace{I(\hat{y}^{t}_{b}=1)I(\bar{m}^{t}_{b}=0)\tau)}_{\text{FP}}]\end{array}" display="block" intent=":literal"><semantics><mtable columnspacing="5pt" displaystyle="true" rowspacing="0pt"><mtr><mtd class="ltx_align_right" columnalign="right"><mrow><mrow><mi>E</mi><mo lspace="0em" rspace="0em">​</mo><mi>r</mi><mo lspace="0em" rspace="0em">​</mo><mi>r</mi><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>,</mo><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mphantom></mphantom></mrow></mtd><mtd></mtd></mtr><mtr><mtd class="ltx_align_right" columnalign="right"><mrow><mi>min</mi><msub><mrow></mrow><mi>M</mi></msub><mstyle displaystyle="false"><mo>∑</mo></mstyle><msub><mrow></mrow><mrow><mi>t</mi><mo lspace="0em" rspace="0em">​</mo><mi>b</mi></mrow></msub></mrow></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mo stretchy="false">[</mo><munder accentunder="true"><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>y</mi><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>m</mi><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mi>τ</mi></mrow><mo stretchy="false">)</mo></mrow></mrow><mo stretchy="true">⏟</mo></munder><msub><mrow></mrow><mtext>FN</mtext></msub><mo>+</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mo fence="true" rspace="0em">OPEN</mo><munder><munder accentunder="true"><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>m</mi><mi>b</mi><mi>t</mi></msubsup><mo>&gt;</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">|</mo><mrow><mi>t</mi><mo>−</mo><msubsup><mi>m</mi><mi>b</mi><mi>t</mi></msubsup></mrow><mo stretchy="false">|</mo></mrow></mrow><mo stretchy="true">⏟</mo></munder><mtext>TP</mtext></munder><mo stretchy="false">)</mo></mrow><mo>+</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><munder accentunder="true"><mrow><mo fence="true" rspace="0em">OPEN</mo><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mi>I</mi><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>m</mi><mo>¯</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0em" rspace="0em">​</mo><mi>τ</mi></mrow><mo stretchy="false">)</mo></mrow><mo stretchy="true">⏟</mo></munder><msub><mrow></mrow><mtext>FP</mtext></msub><mo stretchy="false">]</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}[]{rl}Err(Y,\hat{Y})=&amp;\\
+\min_{M}\sum_{tb}&amp;[\underbrace{I(y^{t}_{b}=1)(I(m^{t}_{b}=0)\tau)}_{\text{FN}}+\\
+&amp;\underbrace{I(m^{t}_{b}&gt;0)|t-m^{t}_{b}|}_{\text{TP}})+\\
+&amp;\underbrace{I(\hat{y}^{t}_{b}=1)I(\bar{m}^{t}_{b}=0)\tau)}_{\text{FP}}]\end{array}</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(1)</span></td></tr></tbody>
+</table>
+<p id="S3.SS1.p4.1" class="ltx_p">where <math id="S3.SS1.p4.m1" class="ltx_Math" alttext="I()" display="inline" intent=":literal"><semantics><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mo stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">I()</annotation></semantics></math> is the indicator function.</p>
+</div>
+<div id="S3.SS1.p5" class="ltx_para">
+<p id="S3.SS1.p5.1" class="ltx_p">We can use the Hungarian algorithm <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib13" title="" class="ltx_ref">13</a>]</cite> to efficiently compute the optimal matching <math id="S3.SS1.p5.m1" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> in this criterion. For each behavior, our bipartite graph consists of two sets of <math id="S3.SS1.p5.m2" class="ltx_Math" alttext="N+M" display="inline" intent=":literal"><semantics><mrow><mi>N</mi><mo>+</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">N+M</annotation></semantics></math> nodes, where <math id="S3.SS1.p5.m3" class="ltx_Math" alttext="N" display="inline" intent=":literal"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> and <math id="S3.SS1.p5.m4" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> are the number of true and predicted action starts. In the first set, the first <math id="S3.SS1.p5.m5" class="ltx_Math" alttext="N" display="inline" intent=":literal"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> nodes correspond to true starts and the last <math id="S3.SS1.p5.m6" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> nodes correspond to false positives. In the second set, the first <math id="S3.SS1.p5.m7" class="ltx_Math" alttext="M" display="inline" intent=":literal"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> nodes correspond to predicted starts and the last <math id="S3.SS1.p5.m8" class="ltx_Math" alttext="N" display="inline" intent=":literal"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> to false negatives. The distance matrix is then</p>
+<table id="S3.Ex1" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.Ex1.m1" class="ltx_Math" alttext="D^{nm}=\left\{\begin{array}[]{rl}|s^{n}-\hat{s}^{m}|&amp;n\leq N,m\leq M\text{ (TP)}\\
+\tau&amp;n&gt;N,m\leq M\text{ (FP)}\\
+\tau&amp;n\leq N,m&gt;M\text{ (FN)}\\
+\tau&amp;n&gt;N,m&gt;M\end{array}\right.," display="block" intent=":literal"><semantics><mrow><mrow><msup><mi>D</mi><mrow><mi>n</mi><mo lspace="0em" rspace="0em">​</mo><mi>m</mi></mrow></msup><mo>=</mo><mrow><mo>{</mo><mtable columnspacing="5pt" displaystyle="true" rowspacing="0pt"><mtr><mtd class="ltx_align_right" columnalign="right"><mrow><mo stretchy="false">|</mo><mrow><msup><mi>s</mi><mi>n</mi></msup><mo>−</mo><msup><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>m</mi></msup></mrow><mo stretchy="false">|</mo></mrow></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mi>n</mi><mo>≤</mo><mi>N</mi></mrow><mo>,</mo><mrow><mi>m</mi><mo>≤</mo><mrow><mi>M</mi><mo lspace="0em" rspace="0em">​</mo><mtext> (TP)</mtext></mrow></mrow></mrow></mtd></mtr><mtr><mtd class="ltx_align_right" columnalign="right"><mi>τ</mi></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mi>n</mi><mo>&gt;</mo><mi>N</mi></mrow><mo>,</mo><mrow><mi>m</mi><mo>≤</mo><mrow><mi>M</mi><mo lspace="0em" rspace="0em">​</mo><mtext> (FP)</mtext></mrow></mrow></mrow></mtd></mtr><mtr><mtd class="ltx_align_right" columnalign="right"><mi>τ</mi></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mi>n</mi><mo>≤</mo><mi>N</mi></mrow><mo>,</mo><mrow><mi>m</mi><mo>&gt;</mo><mrow><mi>M</mi><mo lspace="0em" rspace="0em">​</mo><mtext> (FN)</mtext></mrow></mrow></mrow></mtd></mtr><mtr><mtd class="ltx_align_right" columnalign="right"><mi>τ</mi></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mi>n</mi><mo>&gt;</mo><mi>N</mi></mrow><mo>,</mo><mrow><mi>m</mi><mo>&gt;</mo><mi>M</mi></mrow></mrow></mtd></mtr></mtable><mphantom></mphantom></mrow></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">D^{nm}=\left\{\begin{array}[]{rl}|s^{n}-\hat{s}^{m}|&amp;n\leq N,m\leq M\text{ (TP)}\\
+\tau&amp;n&gt;N,m\leq M\text{ (FP)}\\
+\tau&amp;n\leq N,m&gt;M\text{ (FN)}\\
+\tau&amp;n&gt;N,m&gt;M\end{array}\right.,</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td></tr></tbody>
+</table>
+<p id="S3.SS1.p5.2" class="ltx_p">where <math id="S3.SS1.p5.m9" class="ltx_Math" alttext="s^{n}" display="inline" intent=":literal"><semantics><msup><mi>s</mi><mi>n</mi></msup><annotation encoding="application/x-tex">s^{n}</annotation></semantics></math> is the <math id="S3.SS1.p5.m10" class="ltx_Math" alttext="n" display="inline" intent=":literal"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>th true action start and <math id="S3.SS1.p5.m11" class="ltx_Math" alttext="\hat{s}^{m}" display="inline" intent=":literal"><semantics><msup><mover accent="true"><mi>s</mi><mo>^</mo></mover><mi>m</mi></msup><annotation encoding="application/x-tex">\hat{s}^{m}</annotation></semantics></math> is the <math id="S3.SS1.p5.m12" class="ltx_Math" alttext="m" display="inline" intent=":literal"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>th predicted action start.</p>
+</div>
+</section>
+<section id="S3.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.2 </span>Matching Loss</h3>
+
+<div id="S3.SS2.p1" class="ltx_para">
+<p id="S3.SS2.p1.1" class="ltx_p">We propose a structured loss based on this error criterion, which we refer to as the Matching Loss. The output of our classifiers are continuous values <math id="S3.SS2.p1.m1" class="ltx_Math" alttext="\hat{y}^{t}_{b}\in[0,1]" display="inline" intent=":literal"><semantics><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>∈</mo><mrow><mo stretchy="false">[</mo><mrow><mn>0</mn><mo>,</mo><mn>1</mn></mrow><mo stretchy="false">]</mo></mrow></mrow><annotation encoding="application/x-tex">\hat{y}^{t}_{b}\in[0,1]</annotation></semantics></math>. To compute this loss, we binarize the classifier outputs by thresholding and apply non-maximal suppression, resulting in a sequence of predicted action starts <math id="S3.SS2.p1.m2" class="ltx_Math" alttext="\hat{S}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>S</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{S}</annotation></semantics></math>. We use <math id="S3.SS2.p1.m3" class="ltx_Math" alttext="\hat{S}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>S</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{S}</annotation></semantics></math> to select an optimal matching <math id="S3.SS2.p1.m4" class="ltx_Math" alttext="\hat{M}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>M</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{M}</annotation></semantics></math> using the Hungarian algorithm, as described above. Then, we minimize the following loss, which is a differentiable function of the continuous classifier outputs:</p>
+<table id="S3.E2" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E2.m1" class="ltx_Math" alttext="\begin{array}[]{rl}\mathcal{L}_{H}(Y,\hat{Y},\hat{M})=&amp;\\
+\sum_{tb}&amp;C_{b}[\underbrace{I(y^{t}_{b}=1)(I(\hat{m}^{t}_{b}=0)C_{fn}}_{\text{FN}}-\\
+&amp;\underbrace{I(\hat{m}^{t}_{b}&gt;0)(\tau-|t-m^{t}_{b}|)\hat{y}^{t}_{b}C_{tp}}_{\text{TP}}+\\
+&amp;\underbrace{\hat{y}^{t}_{b}I(\bar{m}^{t}_{b}=0)C_{fp}}_{\text{FP}}]\end{array}" display="block" intent=":literal"><semantics><mtable columnspacing="5pt" displaystyle="true" rowspacing="0pt"><mtr><mtd class="ltx_align_right" columnalign="right"><mrow><mrow><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>H</mi></msub><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>,</mo><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo>,</mo><mover accent="true"><mi>M</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mphantom></mphantom></mrow></mtd><mtd></mtd></mtr><mtr><mtd class="ltx_align_right" columnalign="right"><mstyle displaystyle="false"><msub><mo>∑</mo><mrow><mi>t</mi><mo lspace="0em" rspace="0em">​</mo><mi>b</mi></mrow></msub></mstyle></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mi>C</mi><msub><mrow></mrow><mi>b</mi></msub><mo stretchy="false">[</mo><munder accentunder="true"><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>y</mi><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>m</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>n</mi></mrow></msub></mrow><mo fence="true" lspace="0em" rspace="0em">CLOSE</mo></mrow></mrow><mo stretchy="true">⏟</mo></munder><msub><mrow></mrow><mtext>FN</mtext></msub><mo>−</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><munder><munder accentunder="true"><mrow><mrow><mi>I</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>m</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>&gt;</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow></mrow><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><mi>τ</mi><mo>−</mo><mrow><mo stretchy="false">|</mo><mrow><mi>t</mi><mo>−</mo><msubsup><mi>m</mi><mi>b</mi><mi>t</mi></msubsup></mrow><mo stretchy="false">|</mo></mrow></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0em" rspace="0em">​</mo><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo lspace="0em" rspace="0em">​</mo><msub><mi>C</mi><mrow><mi>t</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub></mrow><mo stretchy="true">⏟</mo></munder><mtext>TP</mtext></munder><mo>+</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><munder accentunder="true"><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo lspace="0em" rspace="0em">​</mo><mi>I</mi><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>m</mi><mo>¯</mo></mover><mi>b</mi><mi>t</mi></msubsup><mo>=</mo><mn>0</mn></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0em" rspace="0em">​</mo><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub></mrow><mo stretchy="true">⏟</mo></munder><msub><mrow></mrow><mtext>FP</mtext></msub><mo stretchy="false">]</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}[]{rl}\mathcal{L}_{H}(Y,\hat{Y},\hat{M})=&amp;\\
+\sum_{tb}&amp;C_{b}[\underbrace{I(y^{t}_{b}=1)(I(\hat{m}^{t}_{b}=0)C_{fn}}_{\text{FN}}-\\
+&amp;\underbrace{I(\hat{m}^{t}_{b}&gt;0)(\tau-|t-m^{t}_{b}|)\hat{y}^{t}_{b}C_{tp}}_{\text{TP}}+\\
+&amp;\underbrace{\hat{y}^{t}_{b}I(\bar{m}^{t}_{b}=0)C_{fp}}_{\text{FP}}]\end{array}</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(2)</span></td></tr></tbody>
+</table>
+<p id="S3.SS2.p1.2" class="ltx_p">where <math id="S3.SS2.p1.m5" class="ltx_Math" alttext="C_{b}" display="inline" intent=":literal"><semantics><msub><mi>C</mi><mi>b</mi></msub><annotation encoding="application/x-tex">C_{b}</annotation></semantics></math> is a weight for behavior <math id="S3.SS2.p1.m6" class="ltx_Math" alttext="b" display="inline" intent=":literal"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> (usually set to one over the number of true starts of that behavior). <math id="S3.SS2.p1.m7" class="ltx_Math" alttext="C_{tp}" display="inline" intent=":literal"><semantics><msub><mi>C</mi><mrow><mi>t</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">C_{tp}</annotation></semantics></math>, <math id="S3.SS2.p1.m8" class="ltx_Math" alttext="C_{fn}" display="inline" intent=":literal"><semantics><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">C_{fn}</annotation></semantics></math>, and <math id="S3.SS2.p1.m9" class="ltx_Math" alttext="C_{fp}" display="inline" intent=":literal"><semantics><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">C_{fp}</annotation></semantics></math> are parameters for weighing the importance of true positives, false negatives, and false positives respectively.</p>
+</div>
+<div id="S3.SS2.p2" class="ltx_para">
+<p id="S3.SS2.p2.1" class="ltx_p">Note that our loss can be applied to any matching, but we choose to use the optimal matching. With this loss, we can directly enforce the importance of predicting near the true behavior start frame while avoiding spurious predictions. A correct prediction is penalized by the distance to the true behavior start frame and the confidence of the network output. Any prediction that is not matched is be penalized by the network’s output score.</p>
+</div>
+<div id="S3.SS2.p3" class="ltx_para">
+<p id="S3.SS2.p3.1" class="ltx_p">Given the matching <math id="S3.SS2.p3.m1" class="ltx_Math" alttext="\hat{M}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>M</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{M}</annotation></semantics></math>, this loss is differentiable and thus can be minimized using gradient descent. Following <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib23" title="" class="ltx_ref">23</a>, <a href="#bib.bib27" title="" class="ltx_ref">27</a>]</cite>, we iteratively hold fixed the network and select the optimal matching, then fix the matching and apply gradient descent to optimize the network. In our experiments, we found that, using this training procedure, our networks were able to learn to localize behavior start location.However, selecting the optimal matching <math id="S3.SS2.p3.m2" class="ltx_Math" alttext="\hat{M}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>M</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{M}</annotation></semantics></math> is not differentiable.</p>
+</div>
+</section>
+<section id="S3.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.3 </span>Wasserstein/EMD Loss</h3>
+
+<div id="S3.SS3.p1" class="ltx_para">
+<p id="S3.SS3.p1.1" class="ltx_p">Our Matching Loss relies on an assignment of predictions to ground truth labels. The assignment problem can be formulated probabilistically and solved with the Wasserstein Distance <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib14" title="" class="ltx_ref">14</a>]</cite>. Similar to <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib27" title="" class="ltx_ref">27</a>]</cite>, we use the squared EMD loss, a variant of the 1-Wasserstein Distance, as an alternative structured cost for the sequence. Unlike <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib27" title="" class="ltx_ref">27</a>]</cite>, we do not apply a matching before computing the loss. This allows the loss to be completely differentiable. Additionally, the Wassertein loss is applied to all predictions for a behavior simultaneously, rather than to each prediction separately. The predicted label sequence and the ground truth label sequence are first normalized:</p>
+<table id="S3.E3" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E3.m1" class="ltx_Math" alttext="\begin{array}[]{ll}y_{b}^{\prime i}&amp;=\frac{1}{\sum_{i=0}^{T}(y_{b}^{i}+\epsilon)}(y_{b}^{i}+\epsilon)\\
+\hat{y}_{b}^{\prime i}&amp;=\frac{1}{\sum_{i=0}^{T}(\hat{y}_{b}^{i}+\epsilon)}\hat{y}_{b}^{i}\\
+\end{array}." display="block" intent=":literal"><semantics><mrow><mtable columnspacing="5pt" displaystyle="true" rowspacing="0pt"><mtr><mtd class="ltx_align_left" columnalign="left"><msubsup><mi>y</mi><mi>b</mi><mrow><mo rspace="0em">′</mo><mphantom></mphantom><mi>i</mi></mrow></msubsup></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mphantom></mphantom><mo>=</mo><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mrow><mstyle displaystyle="false"><msubsup><mo maxsize="0.700em" minsize="0.700em" stretchy="true">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></msubsup></mstyle><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>y</mi><mi>b</mi><mi>i</mi></msubsup><mo>+</mo><mi>ϵ</mi></mrow><mo stretchy="false">)</mo></mrow></mrow></mfrac></mstyle><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mrow><msubsup><mi>y</mi><mi>b</mi><mi>i</mi></msubsup><mo>+</mo><mi>ϵ</mi></mrow><mo stretchy="false">)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd class="ltx_align_left" columnalign="left"><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mrow><mo rspace="0em">′</mo><mphantom></mphantom><mi>i</mi></mrow></msubsup></mtd><mtd class="ltx_align_left" columnalign="left"><mrow><mphantom></mphantom><mo>=</mo><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mrow><mstyle displaystyle="false"><msubsup><mo maxsize="0.700em" minsize="0.700em" stretchy="true">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></msubsup></mstyle><mrow><mo stretchy="false">(</mo><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>i</mi></msubsup><mo>+</mo><mi>ϵ</mi></mrow><mo stretchy="false">)</mo></mrow></mrow></mfrac></mstyle><mo lspace="0em" rspace="0em">​</mo><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>i</mi></msubsup></mrow></mrow></mtd></mtr></mtable><mo lspace="0.167em">.</mo></mrow><annotation encoding="application/x-tex">\begin{array}[]{ll}y_{b}^{\prime i}&amp;=\frac{1}{\sum_{i=0}^{T}(y_{b}^{i}+\epsilon)}(y_{b}^{i}+\epsilon)\\
+\hat{y}_{b}^{\prime i}&amp;=\frac{1}{\sum_{i=0}^{T}(\hat{y}_{b}^{i}+\epsilon)}\hat{y}_{b}^{i}\\
+\end{array}.</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(3)</span></td></tr></tbody>
+</table>
+<p id="S3.SS3.p1.2" class="ltx_p">We add <math id="S3.SS3.p1.m1" class="ltx_Math" alttext="\epsilon" display="inline" intent=":literal"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math> in case there are no labels or predictions in a given behavior class for a video. We also apply a Gaussian blur with standard deviation, <math id="S3.SS3.p1.m2" class="ltx_Math" alttext="\sigma_{b}" display="inline" intent=":literal"><semantics><msub><mi>σ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\sigma_{b}</annotation></semantics></math>, and window size, <math id="S3.SS3.p1.m3" class="ltx_Math" alttext="w_{b}" display="inline" intent=":literal"><semantics><msub><mi>w</mi><mi>b</mi></msub><annotation encoding="application/x-tex">w_{b}</annotation></semantics></math>, to the groundtruth labels to allow more robustness to small temporal offsets. Our Wasserstein structured loss is then defined as the sum of the cumulative differences over all behaviors:</p>
+<table id="S3.E4" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E4.m1" class="ltx_Math" alttext="\begin{array}[]{ll}\mathcal{L}_{W}=\sum_{b=0}^{B}\sum_{i=0}^{T}\left[\sum_{j=0}^{i}y_{b}^{\prime j}-\sum_{j=0}^{i}\hat{y}_{b}^{\prime j}\right]^{2}\end{array}." display="block" intent=":literal"><semantics><mrow><mtable columnspacing="5pt" displaystyle="true"><mtr><mtd class="ltx_align_left" columnalign="left"><mrow><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>W</mi></msub><mo>=</mo><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mi>B</mi></msubsup></mstyle><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></msubsup></mstyle><msup><mrow><mo>[</mo><mrow><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>i</mi></msubsup></mstyle><msubsup><mi>y</mi><mi>b</mi><mrow><mo rspace="0em">′</mo><mphantom></mphantom><mi>j</mi></mrow></msubsup></mrow><mo>−</mo><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>i</mi></msubsup></mstyle><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mrow><mo rspace="0em">′</mo><mphantom></mphantom><mi>j</mi></mrow></msubsup></mrow></mrow><mo>]</mo></mrow><mn>2</mn></msup></mrow></mrow></mrow></mtd><mtd></mtd></mtr></mtable><mo lspace="0.167em">.</mo></mrow><annotation encoding="application/x-tex">\begin{array}[]{ll}\mathcal{L}_{W}=\sum_{b=0}^{B}\sum_{i=0}^{T}\left[\sum_{j=0}^{i}y_{b}^{\prime j}-\sum_{j=0}^{i}\hat{y}_{b}^{\prime j}\right]^{2}\end{array}.</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(4)</span></td></tr></tbody>
+</table>
+<p id="S3.SS3.p1.3" class="ltx_p">Like the Matching loss, the Wasserstein Loss penalizes extra or missed detections greatly. Because it penalizes differences between the cumulative sums, an extra detection at frame <math id="S3.SS3.p1.m4" class="ltx_Math" alttext="t" display="inline" intent=":literal"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, for example, will introduce a penalty of <math id="S3.SS3.p1.m5" class="ltx_Math" alttext="T-t" display="inline" intent=":literal"><semantics><mrow><mi>T</mi><mo>−</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">T-t</annotation></semantics></math> (Figure <a href="#S1.F1" title="Figure 1 ‣ 1 Introduction ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>c). Compared to the Matching Loss, it has the advantage of being fully differentiable, but at the cost of not being able to specify the costs of extra or missed detections precisely. Instead, the cost of these can depend on which frame they occur at within the video.</p>
+</div>
+</section>
+<section id="S3.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.4 </span>Per-Frame Loss</h3>
+
+<div id="S3.SS4.p1" class="ltx_para">
+<p id="S3.SS4.p1.1" class="ltx_p">As for a baseline, we define a per frame loss, <math id="S3.SS4.p1.m1" class="ltx_Math" alttext="\mathcal{L}_{f}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>f</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{f}</annotation></semantics></math>, as the mean squared error (MSE) between <math id="S3.SS4.p1.m2" class="ltx_Math" alttext="Y" display="inline" intent=":literal"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> and <math id="S3.SS4.p1.m3" class="ltx_Math" alttext="\hat{Y}" display="inline" intent=":literal"><semantics><mover accent="true"><mi>Y</mi><mo>^</mo></mover><annotation encoding="application/x-tex">\hat{Y}</annotation></semantics></math>. We also apply a Gaussian blur to the groundtruth labels <math id="S3.SS4.p1.m4" class="ltx_Math" alttext="Y" display="inline" intent=":literal"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> to allow more robustness to small temporal offsets.</p>
+</div>
+<div id="S3.SS4.p2" class="ltx_para">
+<table id="S3.E5" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E5.m1" class="ltx_Math" alttext="\begin{array}[]{ll}\mathcal{L}_{f}=\sum_{b=0}^{B}\sum_{i=0}^{T}\left[y_{b}^{t}-\hat{y}_{b}^{t}\right]^{2}\end{array}." display="block" intent=":literal"><semantics><mrow><mtable columnspacing="5pt" displaystyle="true"><mtr><mtd class="ltx_align_left" columnalign="left"><mrow><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>f</mi></msub><mo>=</mo><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mi>B</mi></msubsup></mstyle><mrow><mstyle displaystyle="false"><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></msubsup></mstyle><msup><mrow><mo>[</mo><mrow><msubsup><mi>y</mi><mi>b</mi><mi>t</mi></msubsup><mo>−</mo><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>b</mi><mi>t</mi></msubsup></mrow><mo>]</mo></mrow><mn>2</mn></msup></mrow></mrow></mrow></mtd><mtd></mtd></mtr></mtable><mo lspace="0.167em">.</mo></mrow><annotation encoding="application/x-tex">\begin{array}[]{ll}\mathcal{L}_{f}=\sum_{b=0}^{B}\sum_{i=0}^{T}\left[y_{b}^{t}-\hat{y}_{b}^{t}\right]^{2}\end{array}.</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(5)</span></td></tr></tbody>
+</table>
+</div>
+</section>
+<section id="S3.SS5" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.5 </span>Combined Loss</h3>
+
+<div id="S3.SS5.p1" class="ltx_para">
+<p id="S3.SS5.p1.1" class="ltx_p">Similar to <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib27" title="" class="ltx_ref">27</a>]</cite>, we found it was helpful to combine the per-frame loss with the structured losses (<math id="S3.SS5.p1.m1" class="ltx_Math" alttext="\mathcal{L}_{H}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>H</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{H}</annotation></semantics></math> and <math id="S3.SS5.p1.m2" class="ltx_Math" alttext="\mathcal{L}_{W}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>W</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{W}</annotation></semantics></math>) to improve training.</p>
+<table id="S3.E6" class="ltx_equation ltx_eqn_table">
+
+<tbody><tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_align_center"><math id="S3.E6.m1" class="ltx_Math" alttext="\begin{array}[]{ll}\mathcal{L}(Y,\hat{Y})=\lambda\mathcal{L}_{f}(Y,\hat{Y})+(1-\lambda)\mathcal{L}_{s}(Y,\hat{Y})\end{array}" display="block" intent=":literal"><semantics><mtable columnspacing="5pt" displaystyle="true"><mtr><mtd class="ltx_align_left" columnalign="left"><mrow><mrow><mi class="ltx_font_mathcaligraphic">ℒ</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>,</mo><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mrow><mrow><mi>λ</mi><mo lspace="0em" rspace="0em">​</mo><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>f</mi></msub><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>,</mo><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mrow><mrow><mo stretchy="false">(</mo><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0em" rspace="0em">​</mo><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>s</mi></msub><mo lspace="0em" rspace="0em">​</mo><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>,</mo><mover accent="true"><mi>Y</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mrow></mrow></mrow></mtd><mtd></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}[]{ll}\mathcal{L}(Y,\hat{Y})=\lambda\mathcal{L}_{f}(Y,\hat{Y})+(1-\lambda)\mathcal{L}_{s}(Y,\hat{Y})\end{array}</annotation></semantics></math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span class="ltx_tag ltx_tag_equation ltx_align_right">(6)</span></td></tr></tbody>
+</table>
+<p id="S3.SS5.p1.2" class="ltx_p">where <math id="S3.SS5.p1.m3" class="ltx_Math" alttext="\mathcal{L}_{f}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>f</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{f}</annotation></semantics></math> is the per-frame loss, the structured loss <math id="S3.SS5.p1.m4" class="ltx_Math" alttext="\mathcal{L}_{s}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{s}</annotation></semantics></math> is either <math id="S3.SS5.p1.m5" class="ltx_Math" alttext="\mathcal{L}_{W}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>W</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{W}</annotation></semantics></math> or <math id="S3.SS5.p1.m6" class="ltx_Math" alttext="\mathcal{L}_{H}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>H</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{H}</annotation></semantics></math>, and <math id="S3.SS5.p1.m7" class="ltx_Math" alttext="\lambda" display="inline" intent=":literal"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> is a hyper parameter between 0 and 1. This is especially useful for the Matching Loss, since there may not be any initial predictions after thresholding the network classifier scores. Additionally, including the per-frame loss helps reduce false negatives for the Matching Loss. We also experimented with decreasing the weight of the per-frame loss during training.</p>
+</div>
+</section>
+</section>
+<section id="S4" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">4 </span>Visualization</h2>
+
+<div id="S4.p1" class="ltx_para">
+<p id="S4.p1.1" class="ltx_p">We developed visualization code to help understand performance on video data. When debugging various network architectures, we found it difficult to review an individual frame associated with a network prediction and understand what may have caused the network score. In order to help visualize results, we created a web-based viewer (Fig. <a href="#S4.F3" title="Figure 3 ‣ 4 Visualization ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3</span></a>) that synchronizes the network output score and video frame. The viewer has two main components. A line graph, where the x-axis is video frames and the y-axis is the network output score. The other component is a video viewer, where the frame being shown is the currently selected frame. A frame can be selected by either playing the movie or mousing over the line graph. Being able to slowly, or quickly, mouse over consecutive video frames around curious network outputs helped find software bugs and explore network architectures.</p>
+</div>
+<div id="S4.p2" class="ltx_para">
+<p id="S4.p2.1" class="ltx_p">The viewer was created using a JavaScript library called d3.js <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib1" title="" class="ltx_ref">1</a>]</cite>. Network outputs are stored as a CSV file, where the first column is the frame number and any following columns are any set of scores, such as the ground truth of a label and network predictions for that label. Movie files can be any format supported by HTML5 such as MP4 or WebM. Source code is available at <span class="ltx_ref ltx_nolink ltx_url ltx_font_typewriter ltx_ref_self">https://github.com/iskwak/DetetctingActionStarts</span>.</p>
+</div>
+<figure id="S4.F3" class="ltx_figure"><img src="figures/2020-kwak-detecting-the-starting-frame-of/viewer.png" id="S4.F3.g1" class="ltx_graphics ltx_centering ltx_img_landscape" style="aspect-ratio:651/511;" width="651" height="511" alt="Refer to caption">
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 3: </span>An example screen shot of our network-output viewer for videos. Green indicates ground truth and purple the network’s predictions. The vertical blue line indicates which video frame is shown below. In this example, we investigate the cause of the false positive prediction of “supinate” at frame 578. We observe that the mouse has turned its paw, which is part of the supinate behavior, but that it is not near the food pellet.</figcaption>
+</figure>
+</section>
+<section id="S5" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">5 </span>The Mouse Reach Dataset</h2>
+
+<div id="S5.p1" class="ltx_para">
+<p id="S5.p1.1" class="ltx_p">We introduce the Mouse Reach Dataset, a new video dataset carefully annotated with action bout starts by experts. This dataset was collected by neuroscientists interested in understanding the neural control of behavior, which involves examining recorded neural activity prior to a behavior change <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib7" title="" class="ltx_ref">7</a>]</cite>. Unlike most action detection datasets, in which the duration of the bout is labeled, only the action start was relevant. This is because, only action starts, not the action ends, were well-defined and could be labeled consistently (Figure <a href="#S1.F1" title="Figure 1 ‣ 1 Introduction ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>). This provides an interesting opportunity for computer vision research to develop tools to automatically detect action starts for neuroscience research. The dataset is available at <span class="ltx_ref ltx_nolink ltx_url ltx_font_typewriter ltx_ref_self">http://research.janelia.org/bransonlab/MouseReachData/</span>.</p>
+</div>
+<div id="S5.p2" class="ltx_para">
+<p id="S5.p2.1" class="ltx_p">The dataset contains 1165 recordings of four mice attempting to grab and eat a food pellet. Only the mice’s limbs are free to move. They were recorded many times a day for several days from two fixed, time-synchronized cameras. The videos were recorded at 500 frames per second in near infrared.</p>
+</div>
+<div id="S5.p3" class="ltx_para">
+<p id="S5.p3.1" class="ltx_p">The biologists labeled the start of six different actions. “Lift” occurs when the mouse begins to lift its paw from the perch. “Hand-open” occurs when the paw begins to open before grabbing the pellet. “Grab” occurs when the paw begins to close around the pellet. “Supinate” occurs when the paw begins to turn toward the mouse’s mouth. “At-mouth” occurs when the pellet is first placed in the mouse’s mouth. “Chew” occurs when the mouse begins to eat the pellet. Note that Grab and Supinate are also annotated when the mouse fails to grab the pellet. The most common behavior is the “Hand-open” behavior with 2227 labels – on average 1.91 labeled instances per video. The least common behavior is “Chew”, with 664 labeled instances (see supplementary materials for details).</p>
+</div>
+<div id="S5.p4" class="ltx_para">
+<p id="S5.p4.1" class="ltx_p">In these videos, the temporal sequence of actions is highly structured. For example, the mouse cannot chew a food pellet without grabbing it first. Thus, long-range temporal context is important. The most common sequence of labels is “Lift”, “Hand-open”, “Grab”, “Supinate”, “At-mouth”, and “Chew”. However, the temporal sequence is also flexible, as when the mouse misses a pellet it will backtrack and repeat actions. For example, multiple instances of grab can occur in a row. This also produces an imbalance in action categories.</p>
+</div>
+<div id="S5.p5" class="ltx_para">
+<p id="S5.p5.1" class="ltx_p">We believe this dataset will provide computer vision researchers an opportunity to work with high quality labels of action key frames. As mentioned previously, bout boundary detection has gained interest in the vision research community, and this provides a dataset for comparing and spurring algorithm development while providing useful tools for neuroscientists.</p>
+</div>
+</section>
+<section id="S6" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">6 </span>Experiments</h2>
+
+<div id="S6.p1" class="ltx_para">
+<p id="S6.p1.1" class="ltx_p">The following sections describes our experimental setups on the Mouse Reach and THUMOS’14 datasets. Source code is available at <span class="ltx_ref ltx_nolink ltx_url ltx_font_typewriter ltx_ref_self">https://github.com/iskwak/DetetctingActionStarts</span>.</p>
+</div>
+<figure id="S6.T1" class="ltx_table">
+<table id="S6.T1.1" class="ltx_tabular ltx_centering ltx_align_middle">
+<tbody class="ltx_tbody">
+<tr id="S6.T1.1.1" class="ltx_tr">
+<td id="S6.T1.1.1.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.1.1.1" class="ltx_text" style="font-size:90%;">Algorithm</span></td>
+<td id="S6.T1.1.1.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.2.1" class="ltx_text" style="font-size:90%;">Lift</span></td>
+<td id="S6.T1.1.1.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.3.1" class="ltx_text" style="font-size:90%;">Hand-open</span></td>
+<td id="S6.T1.1.1.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.4.1" class="ltx_text" style="font-size:90%;">Grab</span></td>
+<td id="S6.T1.1.1.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.5.1" class="ltx_text" style="font-size:90%;">Supinate</span></td>
+<td id="S6.T1.1.1.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.6.1" class="ltx_text" style="font-size:90%;">At-mouth</span></td>
+<td id="S6.T1.1.1.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.1.7.1" class="ltx_text" style="font-size:90%;">Chew</span></td></tr>
+<tr id="S6.T1.1.2" class="ltx_tr">
+<td id="S6.T1.1.2.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.2.1.1" class="ltx_text" style="font-size:90%;">MSE+HOGHOF</span></td>
+<td id="S6.T1.1.2.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.2.1" class="ltx_text" style="font-size:90%;">0.79</span></td>
+<td id="S6.T1.1.2.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.3.1" class="ltx_text" style="font-size:90%;">0.78</span></td>
+<td id="S6.T1.1.2.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.84</span></td>
+<td id="S6.T1.1.2.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.5.1" class="ltx_text" style="font-size:90%;">0.65</span></td>
+<td id="S6.T1.1.2.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.6.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T1.1.2.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.2.7.1" class="ltx_text" style="font-size:90%;">0.45</span></td></tr>
+<tr id="S6.T1.1.3" class="ltx_tr">
+<td id="S6.T1.1.3.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.3.1.1" class="ltx_text" style="font-size:90%;">Matching+HOGHOF</span></td>
+<td id="S6.T1.1.3.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.2.1" class="ltx_text" style="font-size:90%;">0.88</span></td>
+<td id="S6.T1.1.3.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.3.1" class="ltx_text" style="font-size:90%;">0.77</span></td>
+<td id="S6.T1.1.3.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.84</span></td>
+<td id="S6.T1.1.3.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.75</span></td>
+<td id="S6.T1.1.3.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.6.1" class="ltx_text" style="font-size:90%;">0.43</span></td>
+<td id="S6.T1.1.3.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.3.7.1" class="ltx_text" style="font-size:90%;">0.45</span></td></tr>
+<tr id="S6.T1.1.4" class="ltx_tr">
+<td id="S6.T1.1.4.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.4.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+HOGHOF</span></td>
+<td id="S6.T1.1.4.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.91</span></td>
+<td id="S6.T1.1.4.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.3.1" class="ltx_text" style="font-size:90%;">0.78</span></td>
+<td id="S6.T1.1.4.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.4.1" class="ltx_text" style="font-size:90%;">0.83</span></td>
+<td id="S6.T1.1.4.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.5.1" class="ltx_text" style="font-size:90%;">0.73</span></td>
+<td id="S6.T1.1.4.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.6.1" class="ltx_text" style="font-size:90%;">0.49</span></td>
+<td id="S6.T1.1.4.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.4.7.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.46</span></td></tr>
+<tr id="S6.T1.1.5" class="ltx_tr">
+<td id="S6.T1.1.5.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.5.1.1" class="ltx_text" style="font-size:90%;">MSE+Canned I3D</span></td>
+<td id="S6.T1.1.5.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.2.1" class="ltx_text" style="font-size:90%;">0.81</span></td>
+<td id="S6.T1.1.5.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.3.1" class="ltx_text" style="font-size:90%;">0.77</span></td>
+<td id="S6.T1.1.5.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.4.1" class="ltx_text" style="font-size:90%;">0.83</span></td>
+<td id="S6.T1.1.5.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.5.1" class="ltx_text" style="font-size:90%;">0.68</span></td>
+<td id="S6.T1.1.5.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.6.1" class="ltx_text" style="font-size:90%;">0.46</span></td>
+<td id="S6.T1.1.5.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.5.7.1" class="ltx_text" style="font-size:90%;">0.41</span></td></tr>
+<tr id="S6.T1.1.6" class="ltx_tr">
+<td id="S6.T1.1.6.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.6.1.1" class="ltx_text" style="font-size:90%;">Matching+Canned I3D</span></td>
+<td id="S6.T1.1.6.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.2.1" class="ltx_text" style="font-size:90%;">0.83</span></td>
+<td id="S6.T1.1.6.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.3.1" class="ltx_text" style="font-size:90%;">0.74</span></td>
+<td id="S6.T1.1.6.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.4.1" class="ltx_text" style="font-size:90%;">0.80</span></td>
+<td id="S6.T1.1.6.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.5.1" class="ltx_text" style="font-size:90%;">0.70</span></td>
+<td id="S6.T1.1.6.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.6.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T1.1.6.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.6.7.1" class="ltx_text" style="font-size:90%;">0.33</span></td></tr>
+<tr id="S6.T1.1.7" class="ltx_tr">
+<td id="S6.T1.1.7.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.7.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+Canned I3D</span></td>
+<td id="S6.T1.1.7.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.2.1" class="ltx_text" style="font-size:90%;">0.83</span></td>
+<td id="S6.T1.1.7.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.3.1" class="ltx_text" style="font-size:90%;">0.74</span></td>
+<td id="S6.T1.1.7.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.4.1" class="ltx_text" style="font-size:90%;">0.80</span></td>
+<td id="S6.T1.1.7.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.5.1" class="ltx_text" style="font-size:90%;">0.71</span></td>
+<td id="S6.T1.1.7.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.6.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T1.1.7.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.7.7.1" class="ltx_text" style="font-size:90%;">0.33</span></td></tr>
+<tr id="S6.T1.1.8" class="ltx_tr">
+<td id="S6.T1.1.8.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.8.1.1" class="ltx_text" style="font-size:90%;">MSE+Finetuned I3D</span></td>
+<td id="S6.T1.1.8.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.2.1" class="ltx_text" style="font-size:90%;">0.61</span></td>
+<td id="S6.T1.1.8.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.3.1" class="ltx_text" style="font-size:90%;">0.51</span></td>
+<td id="S6.T1.1.8.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.4.1" class="ltx_text" style="font-size:90%;">0.53</span></td>
+<td id="S6.T1.1.8.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.5.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T1.1.8.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.6.1" class="ltx_text" style="font-size:90%;">0.28</span></td>
+<td id="S6.T1.1.8.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.8.7.1" class="ltx_text" style="font-size:90%;">0.29</span></td></tr>
+<tr id="S6.T1.1.9" class="ltx_tr">
+<td id="S6.T1.1.9.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.9.1.1" class="ltx_text" style="font-size:90%;">Matching+Finetuned I3D</span></td>
+<td id="S6.T1.1.9.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.2.1" class="ltx_text" style="font-size:90%;">0.90</span></td>
+<td id="S6.T1.1.9.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.3.1" class="ltx_text" style="font-size:90%;">0.80</span></td>
+<td id="S6.T1.1.9.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.84</span></td>
+<td id="S6.T1.1.9.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.5.1" class="ltx_text" style="font-size:90%;">0.74</span></td>
+<td id="S6.T1.1.9.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.6.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.51</span></td>
+<td id="S6.T1.1.9.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.9.7.1" class="ltx_text" style="font-size:90%;">0.35</span></td></tr>
+<tr id="S6.T1.1.10" class="ltx_tr">
+<td id="S6.T1.1.10.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.10.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+Finetuned I3D</span></td>
+<td id="S6.T1.1.10.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.2.1" class="ltx_text" style="font-size:90%;">0.88</span></td>
+<td id="S6.T1.1.10.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.81</span></td>
+<td id="S6.T1.1.10.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.84</span></td>
+<td id="S6.T1.1.10.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.5.1" class="ltx_text" style="font-size:90%;">0.72</span></td>
+<td id="S6.T1.1.10.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.6.1" class="ltx_text" style="font-size:90%;">0.48</span></td>
+<td id="S6.T1.1.10.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.10.7.1" class="ltx_text" style="font-size:90%;">0.26</span></td></tr>
+<tr id="S6.T1.1.11" class="ltx_tr">
+<td id="S6.T1.1.11.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.11.1.1" class="ltx_text" style="font-size:90%;">Finetuned I3D+Feedforward</span></td>
+<td id="S6.T1.1.11.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.2.1" class="ltx_text" style="font-size:90%;">0.38</span></td>
+<td id="S6.T1.1.11.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.3.1" class="ltx_text" style="font-size:90%;">0.25</span></td>
+<td id="S6.T1.1.11.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.4.1" class="ltx_text" style="font-size:90%;">0.37</span></td>
+<td id="S6.T1.1.11.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.5.1" class="ltx_text" style="font-size:90%;">0.30</span></td>
+<td id="S6.T1.1.11.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.6.1" class="ltx_text" style="font-size:90%;">0.17</span></td>
+<td id="S6.T1.1.11.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T1.1.11.7.1" class="ltx_text" style="font-size:90%;">0.15</span></td></tr>
+<tr id="S6.T1.1.12" class="ltx_tr">
+<td id="S6.T1.1.12.1" class="ltx_td ltx_align_left ltx_border_b ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T1.1.12.1.1" class="ltx_text" style="font-size:90%;">ODAS</span></td>
+<td id="S6.T1.1.12.2" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.2.1" class="ltx_text" style="font-size:90%;">0.35</span></td>
+<td id="S6.T1.1.12.3" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.3.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T1.1.12.4" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.4.1" class="ltx_text" style="font-size:90%;">0.59</span></td>
+<td id="S6.T1.1.12.5" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.5.1" class="ltx_text" style="font-size:90%;">0.40</span></td>
+<td id="S6.T1.1.12.6" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.6.1" class="ltx_text" style="font-size:90%;">0.27</span></td>
+<td id="S6.T1.1.12.7" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T1.1.12.7.1" class="ltx_text" style="font-size:90%;">0.13</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 1: </span>F1 scores for each loss, feature type, and behavior. Matching and Wasserstein losses outperform the per-frame MSE. </figcaption>
+</figure>
+<figure id="S6.T2" class="ltx_table">
+<table id="S6.T2.1" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S6.T2.1.1" class="ltx_tr">
+<th id="S6.T2.1.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_l ltx_border_r ltx_border_t">Algorithm</th>
+<th id="S6.T2.1.1.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t">F1 Score</th>
+<th id="S6.T2.1.1.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t">Precision</th>
+<th id="S6.T2.1.1.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t">Recall</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S6.T2.1.2" class="ltx_tr">
+<td id="S6.T2.1.2.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">MSE+HOGHOF</td>
+<td id="S6.T2.1.2.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.69</td>
+<td id="S6.T2.1.2.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.62</td>
+<td id="S6.T2.1.2.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.79</td></tr>
+<tr id="S6.T2.1.3" class="ltx_tr">
+<td id="S6.T2.1.3.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Matching+HOGHOF</td>
+<td id="S6.T2.1.3.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.73</td>
+<td id="S6.T2.1.3.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.72</td>
+<td id="S6.T2.1.3.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.74</td></tr>
+<tr id="S6.T2.1.4" class="ltx_tr">
+<td id="S6.T2.1.4.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Wasserstein+HOGHOF</td>
+<td id="S6.T2.1.4.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T2.1.4.2.1" class="ltx_text ltx_font_bold">0.75</span></td>
+<td id="S6.T2.1.4.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.78</td>
+<td id="S6.T2.1.4.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.71</td></tr>
+<tr id="S6.T2.1.5" class="ltx_tr">
+<td id="S6.T2.1.5.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">MSE+Canned I3D</td>
+<td id="S6.T2.1.5.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.70</td>
+<td id="S6.T2.1.5.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.64</td>
+<td id="S6.T2.1.5.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.76</td></tr>
+<tr id="S6.T2.1.6" class="ltx_tr">
+<td id="S6.T2.1.6.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Matching+Canned I3D</td>
+<td id="S6.T2.1.6.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.69</td>
+<td id="S6.T2.1.6.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.72</td>
+<td id="S6.T2.1.6.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.66</td></tr>
+<tr id="S6.T2.1.7" class="ltx_tr">
+<td id="S6.T2.1.7.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Wasserstein+Canned I3D</td>
+<td id="S6.T2.1.7.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.73</td>
+<td id="S6.T2.1.7.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.77</td>
+<td id="S6.T2.1.7.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.70</td></tr>
+<tr id="S6.T2.1.8" class="ltx_tr">
+<td id="S6.T2.1.8.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">MSE+Finetune I3D</td>
+<td id="S6.T2.1.8.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.48</td>
+<td id="S6.T2.1.8.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.37</td>
+<td id="S6.T2.1.8.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.69</td></tr>
+<tr id="S6.T2.1.9" class="ltx_tr">
+<td id="S6.T2.1.9.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Matching+Finetune I3D</td>
+<td id="S6.T2.1.9.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T2.1.9.2.1" class="ltx_text ltx_font_bold">0.75</span></td>
+<td id="S6.T2.1.9.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.80</td>
+<td id="S6.T2.1.9.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.70</td></tr>
+<tr id="S6.T2.1.10" class="ltx_tr">
+<td id="S6.T2.1.10.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">Wasserstein+Finetune I3D</td>
+<td id="S6.T2.1.10.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T2.1.10.2.1" class="ltx_text ltx_font_bold">0.75</span></td>
+<td id="S6.T2.1.10.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T2.1.10.3.1" class="ltx_text ltx_font_bold">0.85</span></td>
+<td id="S6.T2.1.10.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.66</td></tr>
+<tr id="S6.T2.1.11" class="ltx_tr">
+<td id="S6.T2.1.11.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t">I3D+Feedforward</td>
+<td id="S6.T2.1.11.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.27</td>
+<td id="S6.T2.1.11.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.16</td>
+<td id="S6.T2.1.11.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t">0.88</td></tr>
+<tr id="S6.T2.1.12" class="ltx_tr">
+<td id="S6.T2.1.12.1" class="ltx_td ltx_align_left ltx_border_b ltx_border_l ltx_border_r ltx_border_t">ODAS</td>
+<td id="S6.T2.1.12.2" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t">0.22</td>
+<td id="S6.T2.1.12.3" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t">0.12</td>
+<td id="S6.T2.1.12.4" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T2.1.12.4.1" class="ltx_text ltx_font_bold">0.94</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 2: </span>F1 score, precision, and recall for each loss and feature type, combining all behaviors. The Matching and Wasserstein Losses have better F1 score and precision than MSE, implying fewer false positives.</figcaption>
+</figure>
+<section id="S6.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">6.1 </span>Mouse Experiments</h3>
+
+<div id="S6.SS1.p1" class="ltx_para">
+<p id="S6.SS1.p1.1" class="ltx_p">We test our loss functions on the Mouse Reach Dataset. The goal of this task is to detect the start of a behavior within <math id="S6.SS1.p1.m1" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> frames. For these experiments we set <math id="S6.SS1.p1.m2" class="ltx_Math" alttext="\tau=10" display="inline" intent=":literal"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\tau=10</annotation></semantics></math> frames (0.02 seconds), based on a study of annotation consistency on a subset of the videos. For each of the four mice, we train with all other mice’s videos and the first half of that mouse’s videos, then test on the second half of that mouse’s videos. We included training videos from the test mouse because, without this, for all algorithms tested, generalization across mice was poor. Test sets consisted of 125, 55, 274, and 192 videos for the four mice.</p>
+</div>
+</section>
+<section id="S6.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">6.2 </span>THUMOS’14 Experiments</h3>
+
+<div id="S6.SS2.p1" class="ltx_para">
+<p id="S6.SS2.p1.1" class="ltx_p">The most similar work to ours is ODAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite>, which detects action starts in an online setting. Although our work is not designed to be used in an online setting, we can use their evaluation protocol to test our algorithm on a known action detection dataset, THUMOS’14 <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib9" title="" class="ltx_ref">9</a>]</cite>. <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite> defines point-level average precision, p-AP, as a way to evaluate the performance of start frame detection. For each class, the predicted action starts are ordered by their confidences. Each prediction is counted as a correct action start if it matches the ground truth action start class, the temporal distance between the prediction and true start is less than a threshold, and no other prediction has been matched to this start. With the matches, we can compute the point-level average precision, p-AP, and the average over classes to compute the p-mAP.</p>
+</div>
+<div id="S6.SS2.p2" class="ltx_para">
+<p id="S6.SS2.p2.1" class="ltx_p">Following <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite>, we use two metrics to evaluate our algorithm on THUMOS’14. The first is p-mAP, computed over different temporal distance thresholds. The temporal offsets are set at every second from 1 to 10 seconds. These offsets can provide insight on how precise an action start can be detected, which is useful for tuning algorithms to different applications. The second is <span id="S6.SS2.p2.1.1" class="ltx_text ltx_font_italic">AP depth at recall X%</span> which is the average of precision points on the P-R curve between 0% and X% recall. The <span id="S6.SS2.p2.1.2" class="ltx_text ltx_font_italic">AP depth at recall X%</span> can be useful to evaluate the precision of top predictions at low recall.</p>
+</div>
+<div id="S6.SS2.p3" class="ltx_para">
+<p id="S6.SS2.p3.1" class="ltx_p">Although THUMOS’14 has been used as a baseline for online action start detection, we feel that our dataset is better suited for action start detection. In Figure <a href="#S6.F4" title="Figure 4 ‣ 6.2 THUMOS’14 Experiments ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4</span></a>, we show example frames of action starts of two behaviors. In each case the start of the behavior is not clearly seen. Because THUMOS’14 is labeled for fine-grained action detection, the start of a bout may not represent the start of the action. Some labeled sequences are of highlights of the action and only show a subset of the action. For example, a long jump action clip may only show the portion of the action where the athlete jumps into the sand pit. However we believe the start of the action should be when the athlete begins their run towards the sand pit.</p>
+</div>
+<figure id="S6.F4" class="ltx_figure">
+<table id="S6.F4.1" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S6.F4.1.1" class="ltx_tr">
+<th id="S6.F4.1.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column" style="padding-left:3.0pt;padding-right:3.0pt;">-10 frames</th>
+<th id="S6.F4.1.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column" style="padding-left:3.0pt;padding-right:3.0pt;">Annotated start</th>
+<th id="S6.F4.1.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column" style="padding-left:3.0pt;padding-right:3.0pt;">+10 frames</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S6.F4.1.2" class="ltx_tr">
+<td id="S6.F4.1.2.1" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_true_00.jpg" id="S6.F4.g1" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td>
+<td id="S6.F4.1.2.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_true_01.jpg" id="S6.F4.g2" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td>
+<td id="S6.F4.1.2.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_true_02.jpg" id="S6.F4.g3" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td></tr>
+<tr id="S6.F4.1.3" class="ltx_tr">
+<td id="S6.F4.1.3.1" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_pre.jpg" id="S6.F4.g4" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td>
+<td id="S6.F4.1.3.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_start.jpg" id="S6.F4.g5" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td>
+<td id="S6.F4.1.3.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><img src="figures/2020-kwak-detecting-the-starting-frame-of/longjump_post.jpg" id="S6.F4.g6" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:206/116;" width="206" height="116" alt="Refer to caption"></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 4: </span>Examples of labeled from THUMOS’14 showing inconsistency in start annotations. Each row shows the annotated starts (middle), 10 frames before (left), and 10 frames after (right) for different long jump examples. The annotated starts do not correspond to the same behavior. In the top row, the annotated start is when the athlete leans back before running. In the bottom row, the example is a clipped replay, and the annotated start is after the athlete has already started his run. While the per-frame annotations are consistent, because the video only shows a portion of the long jump, the derived starts are inconsistent. In contrast, in our Mouse Reach Dataset, the start frames are explicitly annotated to correspond to the same behavior.</figcaption>
+</figure>
+</section>
+<section id="S6.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">6.3 </span>Experimental Details</h3>
+
+<div id="S6.SS3.p1" class="ltx_para">
+<p id="S6.SS3.p1.1" class="ltx_p">For all experiments, we used pre-computed or fine-tuned features as inputs to an RNN. Our base model is a two layer bi-directional LSTM with 256 hidden units. The inputs to the LSTM pass through a fully connected layer, ReLU, and Batch Normalization. The outputs are transformed by a fully connected layer with a sigmoid activation layer. A figure of our model is available in the supplementary material. We used ADAM for optimization. The learning rate was tuned for each loss function. The network was trained for 400 epochs with a batch size of 10.</p>
+</div>
+<div id="S6.SS3.p2" class="ltx_para">
+<p id="S6.SS3.p2.1" class="ltx_p">For the Mouse Reach dataset experiments we used two types of input feature: HoG+HOF <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib4" title="" class="ltx_ref">4</a>]</cite> and I3D <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib3" title="" class="ltx_ref">3</a>]</cite>. The HoG+HOF are hand-designed features that capture image gradients and motion gradients. We computed these features on overlapping windows on each view point, resulting in an 8000 dimensional feature vector. I3D is a state-of-the-art action recognition network that uses sequences of RGB and optical flow frames as input. We used the output of the last average pooling layer before the <math id="S6.SS3.p2.m1" class="ltx_Math" alttext="1\times 1\times 1" display="inline" intent=":literal"><semantics><mrow><mn>1</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>1</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times 1\times 1</annotation></semantics></math> convolutional classification layer as the I3D feature representation. For each frame in the video sequence, I3D was applied to a 64 frame window, centered around the input frame. We refer to the features from a model<span id="footnote1" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup>
+              <span class="ltx_tag ltx_tag_note">1</span>
+              
+              
+            https://github.com/deepmind/kinetics-i3d</span></span></span> pre-trained on the Kinetics dataset <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib11" title="" class="ltx_ref">11</a>]</cite> as Canned I3D. We also fine-tune the I3D network on our dataset by training the feedforward, per-frame I3D network on the Mouse Reach Dataset. This feature set is referred to as Finetuned I3D. HoG+HOF features are provided with the dataset.</p>
+</div>
+<div id="S6.SS3.p3" class="ltx_para">
+<p id="S6.SS3.p3.1" class="ltx_p">We trained RNNs with each of the three feature types (HOGHOF, Canned I3D, and Finetuned I3D) and each of three losses: Matching (Section <a href="#S3.SS2" title="3.2 Matching Loss ‣ 3 Methods ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.2</span></a>), Wasserstein (Section <a href="#S3.SS3" title="3.3 Wasserstein/EMD Loss ‣ 3 Methods ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.3</span></a>), and MSE (Mean-squared error, Section <a href="#S3.SS4" title="3.4 Per-Frame Loss ‣ 3 Methods ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.4</span></a>).</p>
+</div>
+<div id="S6.SS3.p4" class="ltx_para">
+<p id="S6.SS3.p4.1" class="ltx_p">When using the HOG+HOF and Canned I3D features as inputs with the Matching <math id="S6.SS3.p4.m1" class="ltx_Math" alttext="\mathcal{L}_{H}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>H</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{H}</annotation></semantics></math> in the combined loss (<a href="#S3.E6" title="In 3.5 Combined Loss ‣ 3 Methods ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">6</span></a>) the weight of the per-frame loss <math id="S6.SS3.p4.m2" class="ltx_Math" alttext="\lambda" display="inline" intent=":literal"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> was reduced from an initial value <math id="S6.SS3.p4.m3" class="ltx_Math" alttext="0.99" display="inline" intent=":literal"><semantics><mn>0.99</mn><annotation encoding="application/x-tex">0.99</annotation></semantics></math> to <math id="S6.SS3.p4.m4" class="ltx_Math" alttext="0.5" display="inline" intent=":literal"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math> with an exponential step size of <math id="S6.SS3.p4.m5" class="ltx_Math" alttext="0.9" display="inline" intent=":literal"><semantics><mn>0.9</mn><annotation encoding="application/x-tex">0.9</annotation></semantics></math> every five epochs until <math id="S6.SS3.p4.m6" class="ltx_Math" alttext="\mathcal{L}_{f}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>f</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{f}</annotation></semantics></math> and <math id="S6.SS3.p4.m7" class="ltx_Math" alttext="\mathcal{L}_{s}" display="inline" intent=":literal"><semantics><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{s}</annotation></semantics></math> were weighted equally. For the Finetuned I3D features, <math id="S6.SS3.p4.m8" class="ltx_Math" alttext="\lambda" display="inline" intent=":literal"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> was reduced to <math id="S6.SS3.p4.m9" class="ltx_Math" alttext="0.25" display="inline" intent=":literal"><semantics><mn>0.25</mn><annotation encoding="application/x-tex">0.25</annotation></semantics></math>. We set the <math id="S6.SS3.p4.m10" class="ltx_Math" alttext="C_{tp}=4" display="inline" intent=":literal"><semantics><mrow><msub><mi>C</mi><mrow><mi>t</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">C_{tp}=4</annotation></semantics></math>, <math id="S6.SS3.p4.m11" class="ltx_Math" alttext="C_{fp}=1" display="inline" intent=":literal"><semantics><mrow><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>p</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C_{fp}=1</annotation></semantics></math>, <math id="S6.SS3.p4.m12" class="ltx_Math" alttext="C_{fn}=2" display="inline" intent=":literal"><semantics><mrow><msub><mi>C</mi><mrow><mi>f</mi><mo lspace="0em" rspace="0em">​</mo><mi>n</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">C_{fn}=2</annotation></semantics></math>. For the Wasserstein Loss, <math id="S6.SS3.p4.m13" class="ltx_Math" alttext="\lambda=0.5" display="inline" intent=":literal"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\lambda=0.5</annotation></semantics></math>. In order to help all our losses deal with the scarcity of positive samples, we blur the ground truth label sequence with a Gaussian kernel with window size 19 frames and standard deviation of 2 frames. Like our choice of <math id="S6.SS3.p4.m14" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>, the window size was chosen based off of our annotation consistency study.</p>
+</div>
+<div id="S6.SS3.p5" class="ltx_para">
+<p id="S6.SS3.p5.1" class="ltx_p">For the THUMOS’14 experiments we created features from an I3D network pre-trained on the Kinetics Dataset <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib3" title="" class="ltx_ref">3</a>]</cite>. Like the Mouse Reach experiments, we used outputs before the classification layer as a feature representation. We only used the pre-trained RGB 3D convolutional branch of the I3D network. We used the same hyper parameters for our losses as the Mouse Reach experiments, except the maximum matching offset was <math id="S6.SS3.p5.m1" class="ltx_Math" alttext="\tau=30" display="inline" intent=":literal"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\tau=30</annotation></semantics></math> frames, 1 second. In the mouse videos, the researchers were interested in start detections within milliseconds of the behavior starting, however for THUMOS’14, we are evaluating results at the level of seconds. For the same reasons we blur the ground truth sequence with a kernel window size of 59 frames and standard deviation of 8 frames. In addition to our bi-directional LSTM, we train a forward only LSTM. A forward only LSTM could be used in an online fashion, which should be more comparable to the results from <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite>.</p>
+</div>
+<figure id="S6.F5" class="ltx_figure">
+<table id="S6.F5.1" class="ltx_tabular ltx_centering ltx_align_middle">
+<tbody class="ltx_tbody">
+<tr id="S6.F5.1.1" class="ltx_tr">
+<td id="S6.F5.1.1.1" class="ltx_td ltx_align_left"><object type="image/svg+xml" data="figures/2020-kwak-detecting-the-starting-frame-of/tps_lift.svg" id="S6.F5.g1" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:617/370;" width="617" height="370"></object></td></tr>
+<tr id="S6.F5.1.2" class="ltx_tr">
+<td id="S6.F5.1.2.1" class="ltx_td ltx_align_left"><object type="image/svg+xml" data="figures/2020-kwak-detecting-the-starting-frame-of/fps_lift.svg" id="S6.F5.g2" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:617/365;" width="617" height="365"></object></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 5: </span>Histogram of offsets of lift detections from closest groundtruth starts for true positives (top) and false positives (bottom). Many false positives are more than 10 frames from any true positive, and are not counted here. For true positives, the majority of detections have a very small offset. Histograms for other behaviors are in the supplementary materials.</figcaption>
+</figure>
+</section>
+<section id="S6.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">6.4 </span>Mouse Reach Results</h3>
+
+<div id="S6.SS4.p1" class="ltx_para">
+<p id="S6.SS4.p1.1" class="ltx_p">We consider a network trained with MSE loss as a baseline and compare it to a networks trained with our two structured loss functions. RNNs trained with the MSE loss are equivalent to the most standard framework for action detection, if the bout lengths are just one frame. Table <a href="#S6.T2" title="Table 2 ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2</span></a> shows the precision, recall and F1 score for each of the proposed loss functions and feature representations. We also show results of the fine-tuned feed-forward I3D network. The structured losses have a better F1 score because they have higher precision, implying an improved false positive rate. This is one of the goals of our structured losses, to penalize spurious start detections. The Matching loss explicitly penalizes false positive predictions and the Wasserstein Loss attempts to match the number of predicted behavior starts with the ground truth. Overall, the Wasserstein Loss performs best regardless of the input features. In Table <a href="#S6.T1" title="Table 1 ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a>, we can see the breakdown performance with respect to each behavior. The action categories that benefited most from the structured losses were lift and supinate. Perhaps surprisingly, we do not see a big difference in performance between HOG/HOF features and the fine-tuned I3D features learned for this task.</p>
+</div>
+<figure id="S6.T3" class="ltx_table">
+<table id="S6.T3.1" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S6.T3.1.1" class="ltx_tr">
+<th id="S6.T3.1.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.1.1.1" class="ltx_text" style="font-size:90%;">Offsets</span></th>
+<th id="S6.T3.1.1.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.2.1" class="ltx_text" style="font-size:90%;">1</span></th>
+<th id="S6.T3.1.1.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.3.1" class="ltx_text" style="font-size:90%;">2</span></th>
+<th id="S6.T3.1.1.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.4.1" class="ltx_text" style="font-size:90%;">3</span></th>
+<th id="S6.T3.1.1.5" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.5.1" class="ltx_text" style="font-size:90%;">4</span></th>
+<th id="S6.T3.1.1.6" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.6.1" class="ltx_text" style="font-size:90%;">5</span></th>
+<th id="S6.T3.1.1.7" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.7.1" class="ltx_text" style="font-size:90%;">6</span></th>
+<th id="S6.T3.1.1.8" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.8.1" class="ltx_text" style="font-size:90%;">7</span></th>
+<th id="S6.T3.1.1.9" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.9.1" class="ltx_text" style="font-size:90%;">8</span></th>
+<th id="S6.T3.1.1.10" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.10.1" class="ltx_text" style="font-size:90%;">9</span></th>
+<th id="S6.T3.1.1.11" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_r ltx_border_t"><span id="S6.T3.1.1.11.1" class="ltx_text" style="font-size:90%;">10</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S6.T3.1.2" class="ltx_tr">
+<td id="S6.T3.1.2.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.2.1.1" class="ltx_text" style="font-size:90%;">SceneDetect</span></td>
+<td id="S6.T3.1.2.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.2.1" class="ltx_text" style="font-size:90%;">0.01</span></td>
+<td id="S6.T3.1.2.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.3.1" class="ltx_text" style="font-size:90%;">0.02</span></td>
+<td id="S6.T3.1.2.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.4.1" class="ltx_text" style="font-size:90%;">0.02</span></td>
+<td id="S6.T3.1.2.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.5.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.2.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.6.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.2.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.7.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.2.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.8.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.2.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.9.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.2.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.10.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.2.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.2.11.1" class="ltx_text" style="font-size:90%;">0.05</span></td></tr>
+<tr id="S6.T3.1.3" class="ltx_tr">
+<td id="S6.T3.1.3.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.3.1.1" class="ltx_text" style="font-size:90%;">ShotDetect</span></td>
+<td id="S6.T3.1.3.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.2.1" class="ltx_text" style="font-size:90%;">0.01</span></td>
+<td id="S6.T3.1.3.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.3.1" class="ltx_text" style="font-size:90%;">0.02</span></td>
+<td id="S6.T3.1.3.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.4.1" class="ltx_text" style="font-size:90%;">0.02</span></td>
+<td id="S6.T3.1.3.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.5.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.3.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.6.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.3.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.7.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.3.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.8.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.3.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.9.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.3.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.10.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.3.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.3.11.1" class="ltx_text" style="font-size:90%;">0.05</span></td></tr>
+<tr id="S6.T3.1.4" class="ltx_tr">
+<td id="S6.T3.1.4.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.4.1.1" class="ltx_text" style="font-size:90%;">ODAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite></span></td>
+<td id="S6.T3.1.4.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.2.1" class="ltx_text" style="font-size:90%;">0.03</span></td>
+<td id="S6.T3.1.4.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.3.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.4.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.4.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T3.1.4.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.5.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.4.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.6.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.4.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.7.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T3.1.4.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.8.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T3.1.4.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.9.1" class="ltx_text" style="font-size:90%;">0.07</span></td>
+<td id="S6.T3.1.4.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.10.1" class="ltx_text" style="font-size:90%;">0.07</span></td>
+<td id="S6.T3.1.4.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.4.11.1" class="ltx_text" style="font-size:90%;">0.08</span></td></tr>
+<tr id="S6.T3.1.5" class="ltx_tr">
+<td id="S6.T3.1.5.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.5.1.1" class="ltx_text" style="font-size:90%;">MSE-FWD</span></td>
+<td id="S6.T3.1.5.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.2.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T3.1.5.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.3.1" class="ltx_text" style="font-size:90%;">0.10</span></td>
+<td id="S6.T3.1.5.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.4.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T3.1.5.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.5.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.5.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.6.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.5.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.7.1" class="ltx_text" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.5.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.8.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.5.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.9.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.5.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.10.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.5.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.5.11.1" class="ltx_text" style="font-size:90%;">0.15</span></td></tr>
+<tr id="S6.T3.1.6" class="ltx_tr">
+<td id="S6.T3.1.6.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.6.1.1" class="ltx_text" style="font-size:90%;">Matching-FWD</span></td>
+<td id="S6.T3.1.6.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.2.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T3.1.6.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.3.1" class="ltx_text" style="font-size:90%;">0.10</span></td>
+<td id="S6.T3.1.6.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.4.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T3.1.6.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.5.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.6.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.6.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.6.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.7.1" class="ltx_text" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.6.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.8.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.6.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.9.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.6.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.10.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.6.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.6.11.1" class="ltx_text" style="font-size:90%;">0.15</span></td></tr>
+<tr id="S6.T3.1.7" class="ltx_tr">
+<td id="S6.T3.1.7.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.7.1.1" class="ltx_text" style="font-size:90%;">Wasserstein-FWD</span></td>
+<td id="S6.T3.1.7.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.2.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.7.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.3.1" class="ltx_text" style="font-size:90%;">0.09</span></td>
+<td id="S6.T3.1.7.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.4.1" class="ltx_text" style="font-size:90%;">0.10</span></td>
+<td id="S6.T3.1.7.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.5.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T3.1.7.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.6.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.7.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.7.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.7.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.8.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.7.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.9.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.7.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.10.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.7.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.7.11.1" class="ltx_text" style="font-size:90%;">0.13</span></td></tr>
+<tr id="S6.T3.1.8" class="ltx_tr">
+<td id="S6.T3.1.8.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.8.1.1" class="ltx_text" style="font-size:90%;">MSE+BIDIR</span></td>
+<td id="S6.T3.1.8.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.2.1" class="ltx_text" style="font-size:90%;">0.08</span></td>
+<td id="S6.T3.1.8.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.8.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.4.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T3.1.8.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.5.1" class="ltx_text" style="font-size:90%;">0.16</span></td>
+<td id="S6.T3.1.8.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.6.1" class="ltx_text" style="font-size:90%;">0.16</span></td>
+<td id="S6.T3.1.8.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.7.1" class="ltx_text" style="font-size:90%;">0.17</span></td>
+<td id="S6.T3.1.8.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.8.1" class="ltx_text" style="font-size:90%;">0.18</span></td>
+<td id="S6.T3.1.8.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.9.1" class="ltx_text" style="font-size:90%;">0.18</span></td>
+<td id="S6.T3.1.8.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.10.1" class="ltx_text" style="font-size:90%;">0.18</span></td>
+<td id="S6.T3.1.8.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.8.11.1" class="ltx_text" style="font-size:90%;">0.18</span></td></tr>
+<tr id="S6.T3.1.9" class="ltx_tr">
+<td id="S6.T3.1.9.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.9.1.1" class="ltx_text" style="font-size:90%;">Matching+BIDIR</span></td>
+<td id="S6.T3.1.9.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.09</span></td>
+<td id="S6.T3.1.9.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.9.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.16</span></td>
+<td id="S6.T3.1.9.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.17</span></td>
+<td id="S6.T3.1.9.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.6.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.18</span></td>
+<td id="S6.T3.1.9.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.7.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.19</span></td>
+<td id="S6.T3.1.9.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.8.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.19</span></td>
+<td id="S6.T3.1.9.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.9.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.20</span></td>
+<td id="S6.T3.1.9.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.10.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.20</span></td>
+<td id="S6.T3.1.9.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T3.1.9.11.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.20</span></td></tr>
+<tr id="S6.T3.1.10" class="ltx_tr">
+<td id="S6.T3.1.10.1" class="ltx_td ltx_align_left ltx_border_b ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T3.1.10.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+BIDIR</span></td>
+<td id="S6.T3.1.10.2" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.2.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T3.1.10.3" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.3.1" class="ltx_text" style="font-size:90%;">0.09</span></td>
+<td id="S6.T3.1.10.4" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.4.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T3.1.10.5" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.5.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.10.6" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.6.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T3.1.10.7" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.7.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.10.8" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.8.1" class="ltx_text" style="font-size:90%;">0.13</span></td>
+<td id="S6.T3.1.10.9" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.9.1" class="ltx_text" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.10.10" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.10.1" class="ltx_text" style="font-size:90%;">0.14</span></td>
+<td id="S6.T3.1.10.11" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T3.1.10.11.1" class="ltx_text" style="font-size:90%;">0.14</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 3: </span>p-mAP at depth <span id="S6.T3.3" class="ltx_text ltx_font_italic">Rec</span>=1 shows the performance of our proposed loss functions on THUMOS’14 at different offset thresholds. The *+FWD networks were trained as forward only LSTM’s, whereas the *+BIDIR networks were bi-directional LSTM’s.</figcaption>
+</figure>
+<figure id="S6.F6" class="ltx_figure">
+<table id="S6.F6.1" class="ltx_tabular ltx_centering ltx_align_middle">
+<tbody class="ltx_tbody">
+<tr id="S6.F6.1.1" class="ltx_tr">
+<td id="S6.F6.1.1.1" class="ltx_td ltx_align_left"><object type="image/svg+xml" data="figures/2020-kwak-detecting-the-starting-frame-of/hungarianfscores.svg" id="S6.F6.g1" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:651/356;" width="651" height="356"></object></td></tr>
+<tr id="S6.F6.1.2" class="ltx_tr">
+<td id="S6.F6.1.2.1" class="ltx_td ltx_align_left"><object type="image/svg+xml" data="figures/2020-kwak-detecting-the-starting-frame-of/wassersteinfscores.svg" id="S6.F6.g2" class="ltx_graphics ltx_img_landscape" style="aspect-ratio:651/357;" width="651" height="357"></object></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure">Figure 6: </span>F1 score as we vary <math id="S6.F6.m4" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>, the threshold on frame-distance for a correct match, for Matching Loss (top) and Wasserstein Loss (bottom). Note We do not re-train any networks, only reanalyze the network predictions. For the first 4 behaviors, F1 score plateaus after <math id="S6.F6.m5" class="ltx_Math" alttext="\tau=20" display="inline" intent=":literal"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\tau=20</annotation></semantics></math>. the network detects the start within 20 frames from the true start. At-mouth and Chew benefit from a much larger <math id="S6.F6.m6" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.</figcaption>
+</figure>
+<figure id="S6.T4" class="ltx_table">
+<table id="S6.T4.1" class="ltx_tabular ltx_centering ltx_align_middle">
+<tbody class="ltx_tbody">
+<tr id="S6.T4.1.1" class="ltx_tr">
+<td id="S6.T4.1.1.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.1.1.1" class="ltx_text" style="font-size:90%;">Depth@X</span></td>
+<td id="S6.T4.1.1.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.2.1" class="ltx_text" style="font-size:90%;">0.1</span></td>
+<td id="S6.T4.1.1.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.3.1" class="ltx_text" style="font-size:90%;">0.2</span></td>
+<td id="S6.T4.1.1.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.4.1" class="ltx_text" style="font-size:90%;">0.3</span></td>
+<td id="S6.T4.1.1.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.5.1" class="ltx_text" style="font-size:90%;">0.4</span></td>
+<td id="S6.T4.1.1.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.6.1" class="ltx_text" style="font-size:90%;">0.5</span></td>
+<td id="S6.T4.1.1.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.7.1" class="ltx_text" style="font-size:90%;">0.6</span></td>
+<td id="S6.T4.1.1.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.8.1" class="ltx_text" style="font-size:90%;">0.7</span></td>
+<td id="S6.T4.1.1.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.9.1" class="ltx_text" style="font-size:90%;">0.8</span></td>
+<td id="S6.T4.1.1.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.10.1" class="ltx_text" style="font-size:90%;">0.9</span></td>
+<td id="S6.T4.1.1.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.1.11.1" class="ltx_text" style="font-size:90%;">1.0</span></td></tr>
+<tr id="S6.T4.1.2" class="ltx_tr">
+<td id="S6.T4.1.2.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.2.1.1" class="ltx_text" style="font-size:90%;">SceneDetect</span></td>
+<td id="S6.T4.1.2.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.2.1" class="ltx_text" style="font-size:90%;">0.30</span></td>
+<td id="S6.T4.1.2.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.3.1" class="ltx_text" style="font-size:90%;">0.18</span></td>
+<td id="S6.T4.1.2.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.4.1" class="ltx_text" style="font-size:90%;">0.12</span></td>
+<td id="S6.T4.1.2.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.5.1" class="ltx_text" style="font-size:90%;">0.09</span></td>
+<td id="S6.T4.1.2.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.6.1" class="ltx_text" style="font-size:90%;">0.07</span></td>
+<td id="S6.T4.1.2.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.7.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T4.1.2.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.8.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T4.1.2.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.9.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T4.1.2.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.10.1" class="ltx_text" style="font-size:90%;">0.4</span></td>
+<td id="S6.T4.1.2.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.2.11.1" class="ltx_text" style="font-size:90%;">0.03</span></td></tr>
+<tr id="S6.T4.1.3" class="ltx_tr">
+<td id="S6.T4.1.3.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.3.1.1" class="ltx_text" style="font-size:90%;">ShotDetect</span></td>
+<td id="S6.T4.1.3.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.2.1" class="ltx_text" style="font-size:90%;">0.26</span></td>
+<td id="S6.T4.1.3.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.3.1" class="ltx_text" style="font-size:90%;">0.15</span></td>
+<td id="S6.T4.1.3.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.4.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T4.1.3.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.5.1" class="ltx_text" style="font-size:90%;">0.08</span></td>
+<td id="S6.T4.1.3.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.6.1" class="ltx_text" style="font-size:90%;">0.07</span></td>
+<td id="S6.T4.1.3.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.7.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T4.1.3.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.8.1" class="ltx_text" style="font-size:90%;">0.05</span></td>
+<td id="S6.T4.1.3.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.9.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T4.1.3.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.10.1" class="ltx_text" style="font-size:90%;">0.04</span></td>
+<td id="S6.T4.1.3.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.3.11.1" class="ltx_text" style="font-size:90%;">0.03</span></td></tr>
+<tr id="S6.T4.1.4" class="ltx_tr">
+<td id="S6.T4.1.4.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.4.1.1" class="ltx_text" style="font-size:90%;">ODAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite></span></td>
+<td id="S6.T4.1.4.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.2.1" class="ltx_text" style="font-size:90%;">0.42</span></td>
+<td id="S6.T4.1.4.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.3.1" class="ltx_text" style="font-size:90%;">0.27</span></td>
+<td id="S6.T4.1.4.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.4.1" class="ltx_text" style="font-size:90%;">0.19</span></td>
+<td id="S6.T4.1.4.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.5.1" class="ltx_text" style="font-size:90%;">0.14</span></td>
+<td id="S6.T4.1.4.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.6.1" class="ltx_text" style="font-size:90%;">0.11</span></td>
+<td id="S6.T4.1.4.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.7.1" class="ltx_text" style="font-size:90%;">0.10</span></td>
+<td id="S6.T4.1.4.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.8.1" class="ltx_text" style="font-size:90%;">0.08</span></td>
+<td id="S6.T4.1.4.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.9.1" class="ltx_text" style="font-size:90%;">0.07</span></td>
+<td id="S6.T4.1.4.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.10.1" class="ltx_text" style="font-size:90%;">0.06</span></td>
+<td id="S6.T4.1.4.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.4.11.1" class="ltx_text" style="font-size:90%;">0.05</span></td></tr>
+<tr id="S6.T4.1.5" class="ltx_tr">
+<td id="S6.T4.1.5.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.5.1.1" class="ltx_text" style="font-size:90%;">MSE+FWD</span></td>
+<td id="S6.T4.1.5.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.2.1" class="ltx_text" style="font-size:90%;">0.55</span></td>
+<td id="S6.T4.1.5.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.3.1" class="ltx_text" style="font-size:90%;">0.48</span></td>
+<td id="S6.T4.1.5.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.4.1" class="ltx_text" style="font-size:90%;">0.46</span></td>
+<td id="S6.T4.1.5.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.5.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T4.1.5.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.6.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T4.1.5.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.7.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T4.1.5.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.8.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T4.1.5.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.9.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T4.1.5.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.10.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T4.1.5.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.5.11.1" class="ltx_text" style="font-size:90%;">0.44</span></td></tr>
+<tr id="S6.T4.1.6" class="ltx_tr">
+<td id="S6.T4.1.6.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.6.1.1" class="ltx_text" style="font-size:90%;">Matching+FWD</span></td>
+<td id="S6.T4.1.6.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.64</span></td>
+<td id="S6.T4.1.6.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.57</span></td>
+<td id="S6.T4.1.6.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.55</span></td>
+<td id="S6.T4.1.6.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.54</span></td>
+<td id="S6.T4.1.6.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.6.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.54</span></td>
+<td id="S6.T4.1.6.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.7.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.6.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.8.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.6.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.9.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.6.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.10.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.6.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.6.11.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td></tr>
+<tr id="S6.T4.1.7" class="ltx_tr">
+<td id="S6.T4.1.7.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.7.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+FWD</span></td>
+<td id="S6.T4.1.7.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.2.1" class="ltx_text" style="font-size:90%;">0.58</span></td>
+<td id="S6.T4.1.7.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.3.1" class="ltx_text" style="font-size:90%;">0.55</span></td>
+<td id="S6.T4.1.7.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.4.1" class="ltx_text" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.5.1" class="ltx_text" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.6.1" class="ltx_text" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.7.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.8.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.9.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.10.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td>
+<td id="S6.T4.1.7.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.7.11.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.53</span></td></tr>
+<tr id="S6.T4.1.8" class="ltx_tr">
+<td id="S6.T4.1.8.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.8.1.1" class="ltx_text" style="font-size:90%;">MSE+BIDIR</span></td>
+<td id="S6.T4.1.8.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.2.1" class="ltx_text" style="font-size:90%;">0.46</span></td>
+<td id="S6.T4.1.8.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.3.1" class="ltx_text" style="font-size:90%;">0.36</span></td>
+<td id="S6.T4.1.8.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.4.1" class="ltx_text" style="font-size:90%;">0.30</span></td>
+<td id="S6.T4.1.8.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.5.1" class="ltx_text" style="font-size:90%;">0.26</span></td>
+<td id="S6.T4.1.8.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.6.1" class="ltx_text" style="font-size:90%;">0.24</span></td>
+<td id="S6.T4.1.8.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.7.1" class="ltx_text" style="font-size:90%;">0.24</span></td>
+<td id="S6.T4.1.8.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.8.1" class="ltx_text" style="font-size:90%;">0.23</span></td>
+<td id="S6.T4.1.8.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.9.1" class="ltx_text" style="font-size:90%;">0.23</span></td>
+<td id="S6.T4.1.8.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.10.1" class="ltx_text" style="font-size:90%;">0.23</span></td>
+<td id="S6.T4.1.8.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.8.11.1" class="ltx_text" style="font-size:90%;">0.23</span></td></tr>
+<tr id="S6.T4.1.9" class="ltx_tr">
+<td id="S6.T4.1.9.1" class="ltx_td ltx_align_left ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.9.1.1" class="ltx_text" style="font-size:90%;">Matching+BIDIR</span></td>
+<td id="S6.T4.1.9.2" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.2.1" class="ltx_text" style="font-size:90%;">0.59</span></td>
+<td id="S6.T4.1.9.3" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.3.1" class="ltx_text" style="font-size:90%;">0.52</span></td>
+<td id="S6.T4.1.9.4" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.4.1" class="ltx_text" style="font-size:90%;">0.48</span></td>
+<td id="S6.T4.1.9.5" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.5.1" class="ltx_text" style="font-size:90%;">0.45</span></td>
+<td id="S6.T4.1.9.6" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.6.1" class="ltx_text" style="font-size:90%;">0.44</span></td>
+<td id="S6.T4.1.9.7" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.7.1" class="ltx_text" style="font-size:90%;">0.43</span></td>
+<td id="S6.T4.1.9.8" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.8.1" class="ltx_text" style="font-size:90%;">0.42</span></td>
+<td id="S6.T4.1.9.9" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.9.1" class="ltx_text" style="font-size:90%;">0.42</span></td>
+<td id="S6.T4.1.9.10" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.10.1" class="ltx_text" style="font-size:90%;">0.42</span></td>
+<td id="S6.T4.1.9.11" class="ltx_td ltx_align_left ltx_border_r ltx_border_t"><span id="S6.T4.1.9.11.1" class="ltx_text" style="font-size:90%;">0.42</span></td></tr>
+<tr id="S6.T4.1.10" class="ltx_tr">
+<td id="S6.T4.1.10.1" class="ltx_td ltx_align_left ltx_border_b ltx_border_l ltx_border_r ltx_border_t"><span id="S6.T4.1.10.1.1" class="ltx_text" style="font-size:90%;">Wasserstein+BIDIR</span></td>
+<td id="S6.T4.1.10.2" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.2.1" class="ltx_text" style="font-size:90%;">0.42</span></td>
+<td id="S6.T4.1.10.3" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.3.1" class="ltx_text" style="font-size:90%;">0.35</span></td>
+<td id="S6.T4.1.10.4" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.4.1" class="ltx_text" style="font-size:90%;">0.33</span></td>
+<td id="S6.T4.1.10.5" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.5.1" class="ltx_text" style="font-size:90%;">0.31</span></td>
+<td id="S6.T4.1.10.6" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.6.1" class="ltx_text" style="font-size:90%;">0.30</span></td>
+<td id="S6.T4.1.10.7" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.7.1" class="ltx_text" style="font-size:90%;">0.29</span></td>
+<td id="S6.T4.1.10.8" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.8.1" class="ltx_text" style="font-size:90%;">0.29</span></td>
+<td id="S6.T4.1.10.9" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.9.1" class="ltx_text" style="font-size:90%;">0.29</span></td>
+<td id="S6.T4.1.10.10" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.10.1" class="ltx_text" style="font-size:90%;">0.29</span></td>
+<td id="S6.T4.1.10.11" class="ltx_td ltx_align_left ltx_border_b ltx_border_r ltx_border_t"><span id="S6.T4.1.10.11.1" class="ltx_text" style="font-size:90%;">0.29</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 4: </span>Average p-mAP at different depths on the THUMOS’14 dataset.</figcaption>
+</figure>
+<div id="S6.SS4.p2" class="ltx_para">
+<p id="S6.SS4.p2.1" class="ltx_p">The MSE+Finetuned I3D performs far worse than we expected. We believe that improved sampling of negatives, e.g. hard negative mining, could correct this. We used labeled starts as positives, frames more than 10 frames from starts as negatives, and do not include other frames within 10 frames of action starts. We suspect predictions from this network near starts are also positive, resulting in many false positives.</p>
+</div>
+<div id="S6.SS4.p3" class="ltx_para">
+<p id="S6.SS4.p3.1" class="ltx_p">Figure <a href="#S6.F5" title="Figure 5 ‣ 6.3 Experimental Details ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5</span></a> shows the distribution of predictions for the lift (other behaviors shown in the supplementary materials). Within the <math id="S6.SS4.p3.m1" class="ltx_Math" alttext="\tau=10" display="inline" intent=":literal"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\tau=10</annotation></semantics></math> frames of the true start, we see that our structured losses predict far fewer false positives without missing true positives. Thus, our losses are more likely to produce a single prediction for an action start than MSE. Figure <a href="#S6.F6" title="Figure 6 ‣ 6.4 Mouse Reach Results ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">6</span></a> shows how predictions far from the action start eventually are matched.</p>
+</div>
+<div id="S6.SS4.p4" class="ltx_para">
+<p id="S6.SS4.p4.1" class="ltx_p">At the time of this writing, source code and the trained model for the ODAS <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite> algorithm was unavailable, so we reimplemented their algorithm as best we could. To make comparisons as fair as possible, we used I3D as the backbone network. The network was trained with adaptive sampling and temporal consistency, but without a GAN to generate hard negatives. Our implementation of ODAS without a GAN model was slightly better than the I3D+Feedforward model. However our recurrent models all outperform our implementation of ODAS.</p>
+</div>
+</section>
+<section id="S6.SS5" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">6.5 </span>THUMOS’14 Results</h3>
+
+<div id="S6.SS5.p1" class="ltx_para">
+<p id="S6.SS5.p1.1" class="ltx_p">Table <a href="#S6.T3" title="Table 3 ‣ 6.4 Mouse Reach Results ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3</span></a> shows the p-mAP performance of our algorithms with different offset thresholds compared to ODAS and baselines provided in <cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib19" title="" class="ltx_ref">19</a>]</cite>. The Matching+BIDIR algorithm equals or outperforms all other algorithms for each threshold offset. Interestingly, the Wasserstein+BIDIR loss performs worse then both MSE+BIDIR and Matching+BIDIR on THUMOS’14. Across each cost function, using bidirectional networks provides about a 0.02 improvement at most threshold offsets. For future work we will investigate forward only for the Mouse Reach dataset.</p>
+</div>
+<div id="S6.SS5.p2" class="ltx_para">
+<p id="S6.SS5.p2.1" class="ltx_p">Our baseline MSE+FWD algorithm performs better than ODAS. It’s possible that our label re-weighting is causing our baseline forward algorithms to perform better than ODAS. As mentioned previously label balance was improved through sampling positive samples more often. Applying our label re-weighting may help in this example as well.</p>
+</div>
+<div id="S6.SS5.p3" class="ltx_para">
+<p id="S6.SS5.p3.1" class="ltx_p">The average p-mAP <span id="S6.SS5.p3.1.1" class="ltx_text ltx_font_italic">at depth X%</span> results are shown in Table <a href="#S6.T4" title="Table 4 ‣ 6.4 Mouse Reach Results ‣ 6 Experiments ‣ Detecting the Starting Frame of Actions in Video" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4</span></a>. All of our algorithms perform better than ODAS at each depth. Interestingly, the FWD only algorithms perform worse at each offset threshold, but perform better on the average p-mAP at each depth.</p>
+</div>
+</section>
+</section>
+<section id="S7" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">7 </span>Conclusion</h2>
+
+<div id="S7.p1" class="ltx_para">
+<p id="S7.p1.1" class="ltx_p">In this work we show that it is possible to predict the frame where behaviors start with high accuracy. Due to the nature of our task, we focused on developing structured loss functions that would reduce the number of false positive predictions. For the Mouse Reach Dataset we found the Wasserstein loss to be easier to optimize and performed better. However for the THUMOS’14 dataset the Matching loss performed the best. In the future we plan on testing the importance of <math id="S7.p1.m1" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> and smoothing the ground truth labels on the performance of our loss functions. By modifying <math id="S7.p1.m2" class="ltx_Math" alttext="\tau" display="inline" intent=":literal"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> or the size of the Gaussian kernel on the ground truth labels, we can adjust the importance of predicting the action start precisely.</p>
+</div>
+</section>
+<section id="bib" class="ltx_bibliography">
+<h2 class="ltx_title ltx_title_bibliography" style="font-size:90%;">References</h2>
+
+<ul class="ltx_biblist">
+      
+<li id="bib.bib1" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>
+<span class="ltx_bibblock"><span id="bib.bib1.1" class="ltx_text" style="font-size:90%;">
+M. Bostock.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib1.2" class="ltx_text ltx_font_italic" style="font-size:90%;">D3.js</span><span id="bib.bib1.3" class="ltx_text" style="font-size:90%;">.
+</span>
+</span></li>
+      
+<li id="bib.bib2" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[2]</span>
+<span class="ltx_bibblock"><span id="bib.bib2.1" class="ltx_text" style="font-size:90%;">
+F. Caba Heilbron, V. Escorcia, B. Ghanem, and J. Carlos Niebles.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib2.2" class="ltx_text" style="font-size:90%;">Activitynet: A large-scale video benchmark for human activity
+understanding.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib2.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib2.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib2.5" class="ltx_text" style="font-size:90%;">, 2015.
+</span>
+</span></li>
+      
+<li id="bib.bib3" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[3]</span>
+<span class="ltx_bibblock"><span id="bib.bib3.1" class="ltx_text" style="font-size:90%;">
+J. Carreira and A. Zisserman.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib3.2" class="ltx_text" style="font-size:90%;">Quo vadis, action recognition? a new model and the kinetics dataset.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib3.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib3.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib3.5" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+      
+<li id="bib.bib4" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[4]</span>
+<span class="ltx_bibblock"><span id="bib.bib4.1" class="ltx_text" style="font-size:90%;">
+N. Dalal and B. Triggs.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib4.2" class="ltx_text" style="font-size:90%;">Histograms of oriented gradients for human detection.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib4.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib4.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib4.5" class="ltx_text" style="font-size:90%;">, 2005.
+</span>
+</span></li>
+      
+<li id="bib.bib5" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[5]</span>
+<span class="ltx_bibblock"><span id="bib.bib5.1" class="ltx_text" style="font-size:90%;">
+V. Escorcia, F. C. Heilbron, J. C. Niebles, and B. Ghanem.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib5.2" class="ltx_text" style="font-size:90%;">Daps: Deep action proposals for action understanding.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib5.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib5.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ECCV</span><span id="bib.bib5.5" class="ltx_text" style="font-size:90%;">, 2016.
+</span>
+</span></li>
+      
+<li id="bib.bib6" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[6]</span>
+<span class="ltx_bibblock"><span id="bib.bib6.1" class="ltx_text" style="font-size:90%;">
+J. Gao, Z. Yang, K. Chen, C. Sun, and R. Nevatia.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib6.2" class="ltx_text" style="font-size:90%;">Turn tap: Temporal unit regression network for temporal action
+proposals.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib6.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib6.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ICCV</span><span id="bib.bib6.5" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+      
+<li id="bib.bib7" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[7]</span>
+<span class="ltx_bibblock"><span id="bib.bib7.1" class="ltx_text" style="font-size:90%;">
+J.-Z. Guo, A. R. Graves, W. W. Guo, J. Zheng, A. Lee, J. Rodriguez-Gonzalez,
+N. Li, J. J. Macklin, J. W. Phillips, B. D. Mensh, et al.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib7.2" class="ltx_text" style="font-size:90%;">Cortex commands the performance of skilled movement.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib7.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Elife</span><span id="bib.bib7.4" class="ltx_text" style="font-size:90%;">, 2015.
+</span>
+</span></li>
+      
+<li id="bib.bib8" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[8]</span>
+<span class="ltx_bibblock"><span id="bib.bib8.1" class="ltx_text" style="font-size:90%;">
+H. Idrees, A. R. Zamir, Y.-G. Jiang, A. Gorban, I. Laptev, R. Sukthankar, and
+M. Shah.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib8.2" class="ltx_text" style="font-size:90%;">The thumos challenge on action recognition for videos ”in the wild”.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib8.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Computer Vision and Image Understanding</span><span id="bib.bib8.4" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+      
+<li id="bib.bib9" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[9]</span>
+<span class="ltx_bibblock"><span id="bib.bib9.1" class="ltx_text" style="font-size:90%;">
+Y.-G. Jiang, J. Liu, A. Roshan Zamir, G. Toderici, I. Laptev, M. Shah, and
+R. Sukthankar.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib9.2" class="ltx_text" style="font-size:90%;">THUMOS challenge: Action recognition with a large number of
+classes, 2014.
+</span>
+</span></li>
+      
+<li id="bib.bib10" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[10]</span>
+<span class="ltx_bibblock"><span id="bib.bib10.1" class="ltx_text" style="font-size:90%;">
+A. Karpathy, G. Toderici, S. Shetty, T. Leung, R. Sukthankar, and L. Fei-Fei.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib10.2" class="ltx_text" style="font-size:90%;">Large-scale video classification with convolutional neural networks.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib10.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib10.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib10.5" class="ltx_text" style="font-size:90%;">, 2014.
+</span>
+</span></li>
+      
+<li id="bib.bib11" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[11]</span>
+<span class="ltx_bibblock"><span id="bib.bib11.1" class="ltx_text" style="font-size:90%;">
+W. Kay, J. Carreira, K. Simonyan, B. Zhang, C. Hillier, S. Vijayanarasimhan,
+F. Viola, T. Green, T. Back, P. Natsev, et al.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib11.2" class="ltx_text" style="font-size:90%;">The kinetics human action video dataset.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib11.3" class="ltx_text ltx_font_italic" style="font-size:90%;">arXiv preprint arXiv:1705.06950</span><span id="bib.bib11.4" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+      
+<li id="bib.bib12" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[12]</span>
+<span class="ltx_bibblock"><span id="bib.bib12.1" class="ltx_text" style="font-size:90%;">
+J. W. Krakauer, A. M. Hadjiosif, J. Xu, A. L. Wong, and A. M. Haith.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib12.2" class="ltx_text" style="font-size:90%;">Motor learning.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib12.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Comprehensive Physiology</span><span id="bib.bib12.4" class="ltx_text" style="font-size:90%;">, 9:613–663, 2019.
+</span>
+</span></li>
+      
+<li id="bib.bib13" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[13]</span>
+<span class="ltx_bibblock"><span id="bib.bib13.1" class="ltx_text" style="font-size:90%;">
+H. W. Kuhn.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib13.2" class="ltx_text" style="font-size:90%;">The Hungarian Method for the assignment problem.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib13.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Naval Research Logistics Quarterly</span><span id="bib.bib13.4" class="ltx_text" style="font-size:90%;">, 1955.
+</span>
+</span></li>
+      
+<li id="bib.bib14" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[14]</span>
+<span class="ltx_bibblock"><span id="bib.bib14.1" class="ltx_text" style="font-size:90%;">
+G. Peyré, M. Cuturi, et al.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib14.2" class="ltx_text" style="font-size:90%;">Computational optimal transport.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib14.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Foundations and Trends® in Machine Learning</span><span id="bib.bib14.4" class="ltx_text" style="font-size:90%;">,
+11, 2019.
+</span>
+</span></li>
+      
+<li id="bib.bib15" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[15]</span>
+<span class="ltx_bibblock"><span id="bib.bib15.1" class="ltx_text" style="font-size:90%;">
+S. Ren, K. He, R. Girshick, and J. Sun.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib15.2" class="ltx_text" style="font-size:90%;">Faster r-cnn: Towards real-time object detection with region proposal
+networks.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib15.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib15.4" class="ltx_text ltx_font_italic" style="font-size:90%;">Advances in neural information processing systems</span><span id="bib.bib15.5" class="ltx_text" style="font-size:90%;">, 2015.
+</span>
+</span></li>
+      
+<li id="bib.bib16" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[16]</span>
+<span class="ltx_bibblock"><span id="bib.bib16.1" class="ltx_text" style="font-size:90%;">
+B. Sauerbrei, J.-Z. Guo, J. Zheng, W. Guo, M. Kabra, N. Verma, K. Branson, and
+A. Hantman.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib16.2" class="ltx_text" style="font-size:90%;">The cortical dynamics orchestrating skilled prehension.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib16.3" class="ltx_text ltx_font_italic" style="font-size:90%;">bioRxiv</span><span id="bib.bib16.4" class="ltx_text" style="font-size:90%;">, page 266320, 2018.
+</span>
+</span></li>
+      
+<li id="bib.bib17" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[17]</span>
+<span class="ltx_bibblock"><span id="bib.bib17.1" class="ltx_text" style="font-size:90%;">
+B. A. Sauerbrei, J.-Z. Guo, J. D. Cohen, M. Mischiati, W. Guo, M. Kabra,
+N. Verma, B. Mensh, K. Branson, and A. W. Hantman.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib17.2" class="ltx_text" style="font-size:90%;">Cortical pattern generation during dexterous movement is
+input-driven.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib17.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Nature</span><span id="bib.bib17.4" class="ltx_text" style="font-size:90%;">, pages 1–6, 2019.
+</span>
+</span></li>
+      
+<li id="bib.bib18" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[18]</span>
+<span class="ltx_bibblock"><span id="bib.bib18.1" class="ltx_text" style="font-size:90%;">
+Z. Shou, J. Chan, A. Zareian, K. Miyazawa, and S.-F. Chang.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib18.2" class="ltx_text" style="font-size:90%;">Cdc: Convolutional-de-convolutional networks for precise temporal
+action localization in untrimmed videos.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib18.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib18.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib18.5" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+      
+<li id="bib.bib19" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[19]</span>
+<span class="ltx_bibblock"><span id="bib.bib19.1" class="ltx_text" style="font-size:90%;">
+Z. Shou, J. Pan, J. Chan, K. Miyazawa, H. Mansour, A. Vetro, X. Giro-i Nieto,
+and S.-F. Chang.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib19.2" class="ltx_text" style="font-size:90%;">Online detection of action start in untrimmed, streaming videos.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib19.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib19.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ECCV</span><span id="bib.bib19.5" class="ltx_text" style="font-size:90%;">, 2018.
+</span>
+</span></li>
+      
+<li id="bib.bib20" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[20]</span>
+<span class="ltx_bibblock"><span id="bib.bib20.1" class="ltx_text" style="font-size:90%;">
+K. Simonyan and A. Zisserman.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib20.2" class="ltx_text" style="font-size:90%;">Two-stream convolutional networks for action recognition in videos.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib20.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib20.4" class="ltx_text ltx_font_italic" style="font-size:90%;">Advances in neural information processing systems</span><span id="bib.bib20.5" class="ltx_text" style="font-size:90%;">, pages
+568–576, 2014.
+</span>
+</span></li>
+      
+<li id="bib.bib21" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[21]</span>
+<span class="ltx_bibblock"><span id="bib.bib21.1" class="ltx_text" style="font-size:90%;">
+B. Singh, T. K. Marks, M. Jones, O. Tuzel, and M. Shao.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib21.2" class="ltx_text" style="font-size:90%;">A multi-stream bi-directional recurrent neural network for
+fine-grained action detection.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib21.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib21.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib21.5" class="ltx_text" style="font-size:90%;">, 2016.
+</span>
+</span></li>
+      
+<li id="bib.bib22" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[22]</span>
+<span class="ltx_bibblock"><span id="bib.bib22.1" class="ltx_text" style="font-size:90%;">
+K. Soomro, A. R. Zamir, and M. Shah.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib22.2" class="ltx_text" style="font-size:90%;">Ucf101: A dataset of 101 human actions classes from videos in the
+wild.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib22.3" class="ltx_text ltx_font_italic" style="font-size:90%;">arXiv preprint arXiv:1212.0402</span><span id="bib.bib22.4" class="ltx_text" style="font-size:90%;">, 2012.
+</span>
+</span></li>
+      
+<li id="bib.bib23" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[23]</span>
+<span class="ltx_bibblock"><span id="bib.bib23.1" class="ltx_text" style="font-size:90%;">
+R. Stewart, M. Andriluka, and A. Y. Ng.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib23.2" class="ltx_text" style="font-size:90%;">End-to-end people detection in crowded scenes.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib23.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib23.4" class="ltx_text ltx_font_italic" style="font-size:90%;">CVPR</span><span id="bib.bib23.5" class="ltx_text" style="font-size:90%;">, 2016.
+</span>
+</span></li>
+      
+<li id="bib.bib24" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[24]</span>
+<span class="ltx_bibblock"><span id="bib.bib24.1" class="ltx_text" style="font-size:90%;">
+D. Tran, L. Bourdev, R. Fergus, L. Torresani, and M. Paluri.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib24.2" class="ltx_text" style="font-size:90%;">Learning spatiotemporal features with 3d convolutional networks.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib24.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib24.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ICCV</span><span id="bib.bib24.5" class="ltx_text" style="font-size:90%;">, 2015.
+</span>
+</span></li>
+      
+<li id="bib.bib25" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[25]</span>
+<span class="ltx_bibblock"><span id="bib.bib25.1" class="ltx_text" style="font-size:90%;">
+J. R. Uijlings, K. E. Van De Sande, T. Gevers, and A. W. Smeulders.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib25.2" class="ltx_text" style="font-size:90%;">Selective search for object recognition.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib25.3" class="ltx_text ltx_font_italic" style="font-size:90%;">IJCV</span><span id="bib.bib25.4" class="ltx_text" style="font-size:90%;">, 2013.
+</span>
+</span></li>
+      
+<li id="bib.bib26" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[26]</span>
+<span class="ltx_bibblock"><span id="bib.bib26.1" class="ltx_text" style="font-size:90%;">
+L. Wang, Y. Xiong, Z. Wang, Y. Qiao, D. Lin, X. Tang, and L. Van Gool.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib26.2" class="ltx_text" style="font-size:90%;">Temporal segment networks: Towards good practices for deep action
+recognition.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib26.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib26.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ECCV</span><span id="bib.bib26.5" class="ltx_text" style="font-size:90%;">, 2016.
+</span>
+</span></li>
+      
+<li id="bib.bib27" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[27]</span>
+<span class="ltx_bibblock"><span id="bib.bib27.1" class="ltx_text" style="font-size:90%;">
+Z. Wei, B. Wang, M. H. Nguyen, J. Zhang, Z. Lin, X. Shen, R. Mech, and
+D. Samaras.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib27.2" class="ltx_text" style="font-size:90%;">Sequence-to-segment networks for segment detection.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib27.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib27.4" class="ltx_text ltx_font_italic" style="font-size:90%;">Advances in Neural Information Processing Systems</span><span id="bib.bib27.5" class="ltx_text" style="font-size:90%;">, 2018.
+</span>
+</span></li>
+      
+<li id="bib.bib28" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[28]</span>
+<span class="ltx_bibblock"><span id="bib.bib28.1" class="ltx_text" style="font-size:90%;">
+I. Q. Whishaw and S. M. Pellis.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib28.2" class="ltx_text" style="font-size:90%;">The structure of skilled forelimb reaching in the rat: a proximally
+driven movement with a single distal rotatory component.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib28.3" class="ltx_text ltx_font_italic" style="font-size:90%;">Behavioural brain research</span><span id="bib.bib28.4" class="ltx_text" style="font-size:90%;">, 41(1):49–59, 1990.
+</span>
+</span></li>
+      
+<li id="bib.bib29" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[29]</span>
+<span class="ltx_bibblock"><span id="bib.bib29.1" class="ltx_text" style="font-size:90%;">
+H. Xu, A. Das, and K. Saenko.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib29.2" class="ltx_text" style="font-size:90%;">R-c3d: Region convolutional 3d network for temporal activity
+detection.
+</span>
+</span>
+<span class="ltx_bibblock"><span id="bib.bib29.3" class="ltx_text" style="font-size:90%;">In </span><span id="bib.bib29.4" class="ltx_text ltx_font_italic" style="font-size:90%;">ICCV</span><span id="bib.bib29.5" class="ltx_text" style="font-size:90%;">, 2017.
+</span>
+</span></li>
+    
+</ul>
+</section>
+</article>
+</main>
+<script src="../scripts/papers.js?v=0386576a"></script>
+</body>
+</html>

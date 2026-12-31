@@ -1,7 +1,8 @@
 // Line-art animations of fly leg tips. Needs motion.js. Usage: new MotionArt(canvas, kind), where kind is a clip in motion.js
 // ('walk', 'turn', 'eye', 'wing', ...), 'travel' (the walk, moving across), 'write' or 'coil'. The tips, middle knees, head, abdomen and wings move as
-// tracked. Options: ink, leg and wing (colors), every (redraw only every nth screen frame), follow (true: the view
+// tracked. Options: ink, leg and wing (colors), follow (true: the view
 // moves along with the fly, so that it is large in a small picture; 'body': the view also turns with it, so that it always faces up). play(kind) shows another clip, onend runs after each pass.
+// paused = true holds the animation where it is; rest() shows it at a time with full trails, as for visitors who prefer less motion.
 // trails (tracked points that leave a trail), emblem (for loops that turn, such as the lab's emblem: the whole closed pattern stays visible), weight (line width),
 // trail and dot (width of the trails and size of the dots at the tips, 1: as usual),
 // colors (a color for single tracked points, such as { 0: '#ff0000' }, instead of leg and wing).
@@ -17,6 +18,7 @@
   let TRAIL, DOT;                                      // width of the trails and size of the dots, relative to the usual
   let TRAILS, SOLID;                                   // tracked points that leave a trail; whether the fly hides the trails under it
   const SLOW = 1 / 9;                                  // playback speed relative to the real fly
+  const FRAME = 1000 / 30;                             // shortest time between two drawings, ms: enough for motion this slow, and light on screens that refresh 120 times a second
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const turnBy = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -100,10 +102,14 @@
   }
   let wingCurves = null;
 
+  // The browser empties canvases when the graphics card is reset, and brings them back one by one: all are drawn again each time
+  const everyArt = [], redraw = () => everyArt.forEach((art) => art.draw());
+  function spare(before) { const canvas = document.createElement('canvas'); canvas.addEventListener('contextrestored', () => { before?.(); redraw(); }); return canvas; }
+
   /** The fly on its own canvas: legs from the video, wiped out where the body covers them and dimmed under the wings. */
   let sheet = null;
   function drawFly(ctx, clip, points, t, put, width, faint = 1) {
-    sheet ??= document.createElement('canvas');
+    sheet ??= spare();
     const { width: W, height: H } = ctx.canvas;
     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(W, sheet.width); sheet.height = Math.max(H, sheet.height); }
     const c = sheet.getContext('2d'), now = clip.once ? Math.min(Math.floor(t), clip.frames - 2) : Math.floor(t), i = frame(clip, now), next = frame(clip, now + 1), f = Math.min(1, t - now);
@@ -150,7 +156,7 @@
   /** The other fly in a social clip: its silhouette from the video, mixed between frames and faded towards the edge of the camera's view. */
   let shade = null;
   function drawPartner(ctx, clip, t, put, unit) {
-    shade ??= document.createElement('canvas');
+    shade ??= spare();
     const { width: W, height: H } = ctx.canvas;
     if (shade.width < W || shade.height < H) { shade.width = Math.max(W, shade.width); shade.height = Math.max(H, shade.height); }
     const c = shade.getContext('2d'), i = Math.min(Math.floor(t), clip.frames - 2), f = Math.min(1, t - i);
@@ -240,19 +246,20 @@
 
   class MotionArt {
     constructor(canvas, kind, options = {}) {
-      this.options = { ...COLORS, every: 1, weight: 1, trails: [0, 1, 2, 3, 4, 5, 10, 11], ...options };      // six leg tips, two wing tips
-      this.canvas = canvas; this.kind = kind; this.ctx = canvas.getContext('2d'); this.time = 0; this.trails = null; this.visible = true;
+      this.options = { ...COLORS, weight: 1, trails: [0, 1, 2, 3, 4, 5, 10, 11], ...options };      // six leg tips, two wing tips
+      this.canvas = canvas; this.kind = kind; this.ctx = canvas.getContext('2d'); this.time = 0; this.trails = null; this.visible = true; this.paused = false;
+      everyArt.push(this); canvas.addEventListener('contextrestored', redraw);
       new ResizeObserver(() => { this.size(); this.draw(); }).observe(canvas);
       new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; }).observe(canvas);
       if (kind === 'write' || kind === 'coil') { this.strokes = word(kind); this.total = this.strokes.reduce((n, s) => n + s.length, 0); }
       this.size();
-      if (still.matches) { const clip = M.clips[kind]; this.seek(options.emblem ? 0 : kind === 'write' || kind === 'coil' ? 1e9 : clip?.once ? (clip.frames - 1.001) / (M.fps * SLOW) : 60); return; }
-      let last = performance.now(), n = Math.floor(Math.random() * this.options.every);
+      if (still.matches) { this.rest(); return; }
+      let last = 0;                                      // the same for all, so that they draw in the same screen frames and the others cost nothing
       const tick = (now) => {
         requestAnimationFrame(tick);
-        if (++n % this.options.every) return;
-        const dt = Math.min(.05 * this.options.every, Math.max(0, now - last) / 1000); last = now;
-        if (!this.visible) return;
+        if (now - last < FRAME - 1) return;
+        const dt = Math.min(.1, (now - last) / 1000); last = now;
+        if (!this.visible || this.paused) return;
         const before = this.time; this.time += dt; this.draw();
         const pass = MotionArt.seconds(this.kind);
         if (this.onend && Math.floor(this.time / pass) > Math.floor(before / pass)) this.onend();
@@ -262,8 +269,11 @@
 
     seek(time) { this.time = time; this.draw(); }
 
+    /** Shows a moment that looks good as a still picture. */
+    rest() { const clip = M.clips[this.kind]; this.seek(this.options.emblem ? 0 : this.strokes ? 1e9 : clip?.once ? (clip.frames - 1.001) / (M.fps * SLOW) : 60); }
+
     /** Shows another clip from its start. */
-    play(kind) { this.kind = kind; this.past = null; this.seek(0); }
+    play(kind) { this.kind = kind; this.past = this.pattern = null; this.seek(0); }
 
     /** How long one pass of a clip takes on the page, with the hold at its end. */
     static seconds(kind) {
@@ -304,18 +314,21 @@
       for (const k of [...TRAILS].reverse()) drawTrail(this.ctx, past.map((q) => q[k]), put, width * TRAIL * (k < 6 ? .8 : .7), tint(k));
     }
 
-    /** The whole pattern of a loop that turns, faintly: what the trails become once it has closed. The turning fly needs five repeats. */
+    /** The whole pattern of a loop that turns, faintly: what the trails become once it has closed. The turning fly needs five repeats.
+        It stays the same and has very many pieces of line, so it is drawn once, on a canvas of its own, and then copied. */
     drawPattern(clip, world, put, width) {
-      const { ctx, w, h } = this, key = w + 'x' + h;
-      if (this.pattern?.key !== key) {
-        const turn = clip.path.at(-1)[2] / (2 * Math.PI);
+      const { ctx, w, h } = this, { width: W, height: H } = ctx.canvas, key = [W, H, w, h, width, ...TRAILS.map(tint)].join();
+      this.sheet ??= spare(() => { this.pattern = null; });
+      if (this.pattern !== key) {
+        const turn = clip.path.at(-1)[2] / (2 * Math.PI), c = this.sheet.getContext('2d');
         let repeats = 1; while (repeats < 60 && Math.abs(repeats * turn - Math.round(repeats * turn)) > .005) repeats++;
         const places = Array.from({ length: repeats * clip.frames * 2 }, (_, i) => world(pose(clip, i / 2), this.place(clip, i / 2)));
-        this.pattern = { key, paths: TRAILS.map((k) => { const p = new Path2D(); places.forEach((q, i) => { if (i) p.lineTo(...put(q[k])); else p.moveTo(...put(q[k])); }); p.closePath(); return [k, p]; }) };
+        this.sheet.width = W; this.sheet.height = H; c.setTransform(ctx.getTransform());
+        c.lineWidth = width * .5; c.lineJoin = 'round'; c.globalAlpha = .62;
+        for (const k of [...TRAILS].reverse()) { c.strokeStyle = tint(k); c.beginPath(); places.forEach((q, i) => { if (i) c.lineTo(...put(q[k])); else c.moveTo(...put(q[k])); }); c.closePath(); c.stroke(); }
+        this.pattern = key;
       }
-      ctx.lineWidth = width * .5; ctx.lineJoin = 'round'; ctx.globalAlpha = .62;
-      for (const [k, p] of [...this.pattern.paths].reverse()) { ctx.strokeStyle = tint(k); ctx.stroke(p); }
-      ctx.globalAlpha = 1;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.sheet, 0, 0); ctx.restore();
     }
 
     /** Fly held in place: the tips draw loops around it. */

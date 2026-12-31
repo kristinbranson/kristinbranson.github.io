@@ -1,0 +1,129 @@
+/* The look of papers copied from another site (arXiv, PubMed Central, bioRxiv, publishers). Nothing here changes the paper itself. */
+
+/* The header above the paper, and pages from arXiv in the fonts of the site. arXiv's own style is in arxiv.css. */
+.paper-head { max-width: 832px; margin: 0 auto; padding: 32px 0 8px; }
+.paper-head > * + * { margin-top: 16px; }
+.paper-head .venue { color: var(--soft); }
+@media (max-width: 880px) { .paper-head, .ltx_page_content { padding-inline: 24px; } }
+.ltx_page_content { padding-bottom: 80px; --text-font-family: Cabin, "Segoe UI", sans-serif; --headings-font-family: "Libre Baskerville", Georgia, serif; }
+.ltx_document { font: 17px/1.55 var(--text-font-family); }
+.ltx_para, .ltx_p, .ltx_caption, .ltx_abstract .ltx_p { text-align: start; hyphens: manual; }
+/* On narrow screens wide formulas and tables scroll by themselves, and pictures shrink */
+.ltx_page_content :is(img, object) { max-width: 100%; height: auto !important; }
+@media (max-width: 880px) { .ltx_page_content :is(table.ltx_equation, table.ltx_equationgroup, .ltx_eqn_table, figure.ltx_table, figure.ltx_figure, .ltx_listing, .ltx_para:has(> table)) { display: block; max-width: 100%; overflow-x: auto; } }
+@media (max-width: 880px) { .ltx_page_content :is(.ltx_inline-block, .ltx_framed, .ltx_parbox, .ltx_parbox .ltx_p) { max-width: 100% !important; width: auto !important; white-space: normal; box-sizing: border-box; } .ltx_page_content .ltx_para { overflow-x: auto; } .ltx_page_content .ltx_bibblock { overflow-wrap: anywhere; } }
+
+/* Pages from all other sites */
+.saved { max-width: 832px; margin: 0 auto; padding: 24px 0 80px; overflow-wrap: break-word; }
+@media (max-width: 880px) { .saved { padding-inline: 24px; } }
+.saved [hidden] { display: none; }
+.saved :is(section, .section, .subsection, figure, figcaption, .fig, .fig-caption, .caption, .sub-article, .front-matter, .ameta, blockquote, .d-panels, .d-panel, li, .fn-group, footer) > * + * { margin-top: 16px; }
+.saved h1 { margin: 24px 0 16px; }
+.saved .sub-article h1 { font-size: 26px; }
+.saved h2 { margin-top: 56px !important; }
+.saved h3 { margin-top: 36px !important; }
+.saved :is(h4, h5) { margin-top: 28px !important; }
+.saved :is(ul, ol) { padding-left: 26px; }
+.saved ul { list-style: disc; }
+.saved ol { list-style: decimal; }
+.saved :is(.ref-list ul, ol.cit-list, [role="menu"]) { list-style: none; padding: 0; }
+.saved :is(figure, .fig) { margin: 40px 0; }
+.saved :is(figure, .fig, .media, .xbox) .obj_head { margin: 0 0 12px !important; font: 700 17px/1.4 Cabin, "Segoe UI", sans-serif; }
+.saved :is(figcaption, .fig-caption, .tw-foot, .ref-list, .cit-list, .fn-group) { font-size: 15px; }
+.saved :is(img, video) { max-width: 100%; height: auto; }
+.saved :is(.img-box, .fig-inline-img) img { display: block; margin: 0 auto; }
+.saved .fig-inline-img img { width: 100%; }
+.saved video { display: block; margin: 0 auto; }
+.saved :is(.tbl-box, .disp-formula) { overflow-x: auto; }
+.saved table { border-collapse: collapse; font-size: 15px; }
+.saved :is(th, td) { padding: 5px 12px; border-bottom: 1px solid #b9d3e4; text-align: left; vertical-align: top; }
+.saved .disp-formula { display: block; margin: 16px 0; text-align: center; }
+.saved .inline-formula img { display: inline-block; vertical-align: middle; }
+.saved blockquote { margin-inline: 0; padding-left: 20px; border-left: 3px solid #b9d3e4; }
+.saved button { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }
+.saved :is(.d-buttons, .highwire-figure-links) { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0; list-style: none; font-size: 15px; }
+.saved :is(.d-buttons, .highwire-figure-links) li { margin: 0; }
+.saved :is(.pmc-layout__citation, .d-panels, .courtesy-note, .text-right) { color: var(--soft); font-size: 15px; }
+.saved .font-variant-small-caps { font-variant: small-caps; }
+.saved :is(.element-invisible, .hw-author-orcid-logo, a[href^="{openurl}"]) { display: none; }      /* they need the scripts of the original site */
+.saved :is(section, .section, .subsection, .article) { padding: 0; max-width: none; margin-inline: 0; }      /* the site uses some of the same class names */
+.saved .disp-formula :is(td, th), .saved table.disp-formula :is(td, th) { border: 0; vertical-align: middle; }
+.saved :is(.disp-formula, .inline-formula, .inline, .formula) img, .saved img.inline-graphic { mix-blend-mode: multiply; }      /* no white boxes around formulas that are pictures */
+.saved .display-inline-block { display: inline; }
+main math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; }        /* fonts in which brackets and sums grow */
+.saved math { font-size: 1.08em; }
+.saved mtable[columnalign="left"] mtd { text-align: left; }
+
+/* Publishers */
+.saved :is(.u-visually-hidden, .visually-hidden, .screen-reader-only, .sr-only, .u-hide, .hidden, .hide, .js-hidden) { display: none; }
+.saved svg:has(use), .saved svg.icon { display: none; }
+.saved p { margin-top: 16px; }
+.saved .label { border: 0; padding: 0; margin: 0; text-align: inherit; }                    /* the site uses the same class name */
+/* Nature */
+.nature :is(.c-article-author-list__button, .c-article-metrics-bar__wrapper, .c-nature-box, .app-explore-related-subjects, .c-article-buy-box, .u-mt-8.u-mb-16, .c-article-identifiers__open, .js-context-bar-sticky-point-mobile, .c-article-share-box, .c-article__sub-heading:has(+ .c-article-share-box), .c-article-recommendations, .c-reading-companion, .c-article-associated-content__container) { display: none; }
+.nature :is(.c-article-identifiers, .c-article-author-list) { padding: 0; list-style: none; }
+.nature .c-article-identifiers { color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.nature .c-article-identifiers li + li { margin: 0; }
+.nature .c-article-author-list li { display: inline; }
+.nature .c-article-author-list li + li { margin: 0; }
+.nature .c-article-section__figure-item { display: block; }
+.nature .c-article-section__figure-item img { display: block; margin: 0 auto; }
+.nature .c-article-references { font-size: 15px; }
+.nature .c-article-references__links { display: flex; flex-wrap: wrap; gap: 2px 16px; list-style: none; padding: 0; margin-top: 4px; }
+.nature .c-article-references__links li + li { margin: 0; }
+/* ScienceDirect */
+.sciencedirect figure > span:first-child { display: block; }
+.sciencedirect figure img { display: block; margin: 0 auto; }
+.sciencedirect :is(.captions, .references, .footnotes) { display: block; font-size: 15px; }
+.sciencedirect .captions > * + * { margin-top: 10px; }
+.sciencedirect .keyword { display: inline; }
+.sciencedirect .keyword + .keyword::before { content: "; "; }
+.sciencedirect .tables { overflow-x: auto; margin: 40px 0; }
+.sciencedirect :is(.references, .reference-links) { list-style: none; padding: 0; }
+.sciencedirect .footnote { display: flex; gap: 8px; }
+.sciencedirect dd { margin: 0; }
+/* Annual Reviews */
+.annualreviews ul.flat { list-style: none; padding: 0; }
+.annualreviews ul:is(.authors, .keywords) li { display: inline; }
+.annualreviews .figure { margin: 40px 0; font-size: 15px; }
+.annualreviews .figure img { display: block; margin: 0 auto; min-width: min(100%, 420px); }
+/* Journal of Experimental Biology */
+.biologists .wi-authors :is(.al-author-name, .al-author-name-more) { display: inline; }
+.biologists .graphic-wrap img { display: block; margin: 0 auto; }
+.sciencedirect .author-group > :first-child:is(span) { display: none; }      /* "Author links open overlay panel" */
+.sciencedirect .author-group button { display: inline; margin-right: 10px; }
+.saved .title { background: none; color: inherit; }                                          /* the site uses the same class name */
+.saved :is(.screenreader-text, .orchid-icon, .al-orcid-info-wrap) { display: none; }
+.sciencedirect .article-dochead { margin-bottom: 8px; font: 17px/1.55 Cabin, "Segoe UI", sans-serif; color: var(--soft); }
+.sciencedirect :is(ul, ol):has(> li > .list-label, > .react-xocs-list-item) { list-style: none; padding: 0; }
+.sciencedirect .react-xocs-list-item { display: flex; gap: 10px; }
+.sciencedirect .react-xocs-list-item > * + * { margin-top: 0; }
+.annualreviews .sectionDivider { margin-top: 48px; font: 24px/1.3 var(--serif); }
+.annualreviews .article-title-and-authors .sectionDivider, .annualreviews .clearer { display: none; }
+.annualreviews .article-header-metadata { color: var(--soft); font-size: 15px; }
+.annualreviews .article-header-metadata li + li { margin: 0; }
+.annualreviews .references { font-size: 15px; }
+.annualreviews .jp-italic { font-style: italic; } .annualreviews .jp-bold { font-weight: 700; }
+.annualreviews .caption { margin-top: 0; }
+.nature :is(.c-article-author-list .u-js-hide:has(.js-orcid), .c-article-author-list__show-more) { display: none; }   /* on the original page these are an icon and a "show all" button */
+.sciencedirect .author-group button { margin-right: 0; }
+.sciencedirect .references > li { margin-top: 10px; }
+.sciencedirect .references > li > .reference { display: block; }
+.sciencedirect.numbered .references > li { display: grid; grid-template-columns: 28px 1fr; gap: 0 8px; }
+.sciencedirect .ReferenceLinks a { margin-right: 14px; }
+.biologists .citation div { display: inline; }
+.biologists .ref { margin-top: 10px; font-size: 15px; }
+.sciencedirect .author-group button { color: inherit; text-decoration: none; cursor: text; user-select: text; }     /* the names opened a panel with a script */
+.sciencedirect button.react-xocs-icon-only-link { display: none; }
+.sciencedirect .references > li > .reference { margin-top: 0; }
+.sciencedirect.numbered .references > li > * + * { margin-top: 0; }
+.annualreviews .figure img { width: auto; height: auto; max-height: 1000px; }                /* the large pictures would be up to 1,800 pixels tall */
+.sciencedirect .formula { display: flex; align-items: center; gap: 16px; margin: 8px 0; padding: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.sciencedirect .formula .label { order: 2; }                                                  /* the number of an equation, at the right as in print */
+.sciencedirect .formula .math { flex: 1; }
+.nature .c-article-equation { margin: 8px 0; padding: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.biologists .author-notes { margin-top: 12px; font-size: 15px; color: var(--soft); }
+.biologists .author-notes :is(.wi-footnotes, .wi-footnotes > * + *) { margin-top: 8px; }
+.biologists .author-notes p { margin-top: 0; }
+.biologists .author-notes .label { margin-right: 4px; }
+.biologists .author-notes .label + p { display: inline; }

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A deep (learning) dive into a cell</title>
+<meta name="citation_title" content="A deep (learning) dive into a cell">
+<meta name="citation_author" content="K. Branson">
+<meta name="citation_publication_date" content="2018">
+<meta name="citation_pdf_url" content="https://kristinbranson.github.io/papers/2018-branson-a-deep-learning-dive-into.pdf">
+<link rel="canonical" href="https://kristinbranson.github.io/papers/2018-branson-a-deep-learning-dive-into.html">
+<link rel="alternate" type="application/pdf" href="2018-branson-a-deep-learning-dive-into.pdf" title="PDF">
+<link rel="icon" href="../pictures/favicon.svg?v=dddfd0be" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=c3ca9909">
+<link rel="stylesheet" href="../papers.css?v=7e59dd46">
+</head>
+<body>
+<header class="paper-head">
+<p><a href="../publications.html#2018-branson-a-deep-learning-dive-into">Branson Lab publications</a></p>
+<p class="venue">Nature Methods, vol. 15, no. 4, p. 253, 2018</p>
+<p class="files"><a class="file main" href="2018-branson-a-deep-learning-dive-into.pdf">PDF <span>(0.2 MB)</span></a><a class="link" href="https://doi.org/10.1038/nmeth.4658">Publication page</a></p>
+<p class="venue">This is the HTML version from <a href="https://www.nature.com/articles/nmeth.4658">Nature</a>.</p>
+</header>
+<main class="saved nature">
+<div class="c-article-header">
+                    <header>
+                        <ul class="c-article-identifiers" data-test="article-identifier">
+                            
+        <li class="c-article-identifiers__item c-article-identifiers__item--type" data-test="article-category">News &amp; Views</li>
+    
+    
+
+                            <li class="c-article-identifiers__item">Published: <time datetime="2018-04-03">03 April 2018</time></li>
+                        </ul>
+
+                        <h1 class="c-article-title" data-test="article-title" data-article-title="">A deep (learning) dive into a cell</h1>
+                        <ul class="c-article-author-list c-article-author-list--short js-no-scroll" data-test="authors-list" data-component-authors-activator="authors-list"><li class="c-article-author-list__item">Kristin Branson<span class="u-js-hide">&nbsp;
+            <a class="js-orcid" href="https://orcid.org/0000-0002-5567-2512"><span class="u-visually-hidden">ORCID: </span>orcid.org/0000-0002-5567-2512</a></span><sup class="u-js-hide"><a href="#Aff1" tabindex="-1">1</a></sup>&nbsp;</li></ul>
+
+
+                        <p class="c-article-info-details" data-container-section="info">
+                            <a data-test="journal-link" href="https://www.nature.com/nmeth" data-track="click" data-track-action="journal homepage" data-track-category="article body" data-track-label="link"><i>Nature Methods</i></a>
+                            <b data-test="journal-volume"><span class="u-visually-hidden">volume</span>&nbsp;15</b>,&nbsp;<span class="u-visually-hidden">pages </span>253–254 (<span data-test="article-publication-year">2018</span>) 
+                        </p>
+                        
+                        
+                        
+                    </header>
+
+                    
+    
+    
+
+    
+    
+
+                    
+                </div>
+<div class="c-article-body">
+                    <div class="c-article-section__content c-article-section__content--standfirst u-text-bold" lang="en"><p>An interpretable, deep neural network produces mechanistic hypotheses on how genetic interactions contribute to whole-cell phenotypes.</p></div>
+                    
+    
+
+
+                    
+                        <div class="js-context-bar-sticky-point-mobile" data-track-context="article body">
+                            
+    
+
+
+                        </div>
+                        
+                        
+                        
+
+                        <div class="main-content" data-nosnippet="">
+                            <div class="c-article-section__content"><p>Across many fields of biology, scientists are collecting data sets of unprecedented sizes, with the promise of mechanistic understanding of complex systems across scales. In neuroscience, high-resolution electron microscopy images of the entire 100,000-neuron fly brain are allowing detailed reconstruction of the neural circuits underlying complex behaviors<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 1" title="Zheng, Z. et al. bioRxiv Preprint at 
+                  https://www.biorxiv.org/content/early/2017/06/13/140905
+                  
+                 (2017)." href="#ref-CR1" id="ref-link-section-d287152627e282">1</a></sup>. In genomics, the effects on yeast fitness of deletion of each of 23 million pairs of genes have been measured<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 2" title="Costanzo, M. et al. Science 353, aaf1420 (2016)." href="#ref-CR2" id="ref-link-section-d287152627e286">2</a></sup>. In this issue, Ma <i>et al</i>.<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 3" title="Ma, J. et al. Nat. Methods 15, 290–298 (2018)." href="#ref-CR3" id="ref-link-section-d287152627e293">3</a></sup> present a new machine-learning method to analyze this huge genotype–phenotype data set in order to see how genes interact to orchestrate cell behavior.</p></div><div class="c-article-section__content"><p>Machine learning is essential for processing the deluge of biological data. Supervised machine-learning algorithms scour large data sets to find patterns in input data that are predictive of a desired output. For example, machine learning can find patterns of pixel intensities predictive of whether a given location in an image corresponds to a cell boundary<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 4" title="Funke, J. et al. arXiv Preprint at 
+                  https://arxiv.org/abs/1709.02974
+                  
+                 (2017)." href="#ref-CR4" id="ref-link-section-d287152627e300">4</a></sup>. Training of a machine-learning classifier is mathematically formulated as identifying the parameters of a function that most accurately predict desired outputs from inputs on a (usually) human-labeled training data set. The resulting classifier can then be used to generate predictions on unlabeled data, and thus to automate annotation of large data sets. Deep neural networks (DNNs)<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 5" title="Ching, T. et al. bioRxiv Preprint at 
+                  https://www.biorxiv.org/content/early/2018/01/19/142760
+                  
+                 (2018)." href="#ref-CR5" id="ref-link-section-d287152627e304">5</a></sup>, so far the most successful type of machine-learning model, involve learning the parameters of many layers of compounded functions. They can learn more complex functions than other methods, with each successive layer corresponding to a higher-level representation of the original data.</p></div><div class="c-article-section__content"><p>Machine learning has been extremely successful in automating tasks that are easy for humans—a rule of thumb is that if a task can be done with less than one second of thought, it can probably be automated<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 6" title="Ng, A. What artificial intelligence can and can&#39;t do right now. Harvard Business Review 
+                  https://hbr.org/2016/11/what-artificial-intelligence-can-and-cant-do-right-now
+                  
+                 (2016)." href="#ref-CR6" id="ref-link-section-d287152627e311">6</a></sup>. For electron microscopy images of the fly brain, it is easy for a human to annotate whether one pixel corresponds to a cell boundary, but the task of annotating all 10<sup>14</sup> pixels in the data set<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 1" title="Zheng, Z. et al. bioRxiv Preprint at 
+                  https://www.biorxiv.org/content/early/2017/06/13/140905
+                  
+                 (2017)." href="#ref-CR1" id="ref-link-section-d287152627e317">1</a></sup> is so daunting that it is worth automating.</p></div><div class="c-article-section__content"><p>Although the output of supervised machine learning is more condensed than the input, in many cases it is still larger and more complex than what can be understood by scientists. An area of active research is how machine learning can be used to find scientifically interesting patterns in these complex, condensed data sets. Unsupervised machine-learning techniques such as clustering and dimensionality reduction were developed for this purpose, but are highly dependent on how one chooses to represent the data. For example, to find genes with similar functions, one study clustered genes on the basis of the similarity of gene-interaction profiles<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 2" title="Costanzo, M. et al. Science 353, aaf1420 (2016)." href="#ref-CR2" id="ref-link-section-d287152627e324">2</a></sup>. Although this is a well-engineered representation choice, it captures only the size of the overlap, and does not consider the identities of genes in the overlap. If some genes are more important than others in identifying gene functions, such a method may perform suboptimally.</p></div><div class="c-article-section__content"><p>In this issue, Ma <i>et al</i>.<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 3" title="Ma, J. et al. Nat. Methods 15, 290–298 (2018)." href="#ref-CR3" id="ref-link-section-d287152627e334">3</a></sup> present a method based on powerful DNNs to produce hypotheses about how genes interact to control cell growth. They used a supervised approach, training a DNN that could predict the effects on yeast-cell growth of deleting single and pairs of genes<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 2" title="Costanzo, M. et al. Science 353, aaf1420 (2016)." href="#ref-CR2" id="ref-link-section-d287152627e338">2</a></sup>. However, their goal was more similar to that of unsupervised learning: to find scientifically interesting patterns in the analyzed data. To that end, they interrogated and interpreted the learned DNN structure.</p></div><div class="c-article-section__content"><p>Standard DNNs consist of millions of parameters and are notoriously difficult to interpret, although progress is being made in this area<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 5" title="Ching, T. et al. bioRxiv Preprint at 
+                  https://www.biorxiv.org/content/early/2018/01/19/142760
+                  
+                 (2018)." href="#ref-CR5" id="ref-link-section-d287152627e346">5</a>,<a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 7" title="Lipton, Z.C. arXiv Preprint at 
+                  https://arxiv.org/abs/1606.03490
+                  
+                 (2016)." href="#ref-CR7" id="ref-link-section-d287152627e349">7</a></sup>. To make the learned structure interpretable and relevant, Ma <i>et al</i>. constrained the DNN architecture to correspond to the Gene Ontology<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 8" title="The Gene Ontology Consortium. Nucleic Acids Res. 45, D331–D338 (2017)." href="#ref-CR8" id="ref-link-section-d287152627e356">8</a></sup> (GO) database, a hierarchy of biological concepts scaling from genes to proteins to organelles to whole cells, and including structures, functions, and hypotheses (<a data-track="click" data-track-label="link" data-track-action="figure anchor" href="#Fig1">Fig. 1</a>). The GO database includes data from over 100,000 papers; by embedding its structure in the DNN architecture, Ma <i>et al</i>. encoded a huge amount of domain knowledge into their DNN, which they named DCell.</p><div class="c-article-section__figure js-c-reading-companion-figures-item" data-test="figure" data-container-section="figure" id="figure-1" data-title="Figure 1"><figure><figcaption><b id="Fig1" class="c-article-section__figure-caption" data-test="figure-caption-text"><span>Figure 1</span></b></figcaption><div class="c-article-section__figure-content"><div class="c-article-section__figure-item"><picture class="c-article-section__figure-picture"><source type="image/webp" srcset="figures/2018-branson-a-deep-learning-dive-into/41592_2018_Article_BFnmeth4658_Fig1_HTML.jpg"><img aria-describedby="figure-1-desc" src="figures/2018-branson-a-deep-learning-dive-into/41592_2018_Article_BFnmeth4658_Fig1_HTML.jpg" alt="Figure 1" loading="lazy" width="685" height="469"></picture></div><div class="c-article-section__figure-description" data-test="bottom-caption" id="figure-1-desc"><p>Interpretable deep neural networks are metaphorical microscopes (left) that look deep within cells to generate hypotheses about how genes interact and contribute to cell growth (right), allowing researchers to cross scales and see the molecular mechanisms of whole-cell phenotypes.</p></div></div></figure></div></div><div class="c-article-section__content"><p>Each learned subfunction of DCell corresponds to a different GO term, with each input corresponding to a gene and the output corresponding to the effect on cell growth. To understand how deletion of a given pair of genes affects cell growth, Ma <i>et al</i>. examined the output of each subfunction when DCell input was set to correspond to this deletion, and quantified which subfunctions (and thus which GO terms) contributed most to DCell output.</p></div><div class="c-article-section__content"><p>One potential pitfall with such use of powerful DNNs is that they could be underconstrained: there may be multiple, very different sets of parameters that could produce qualitatively similar results. Alternatively, some of the assumptions baked into the method may be incorrect. Thus, as with any new method, it is important to validate its efficacy. Ma <i>et al</i>. selected a hypothesis generated by their method—that disruption of <i>PMT1</i> and <i>IRE1</i> would affect the endoplasmic reticulum unfolding response—and found that it agreed with another data set that measured this more directly. They also showed that several selected subfunctions correlated with the GO processes they were meant to approximate, again on independent data sets that more directly measured these processes. Thus, their model was able to make testable predictions that could be validated <i>post hoc</i> from results not used to constrain the original model.</p></div><div class="c-article-section__content"><p>Of course, this is just a tiny fraction of the hypotheses that can be generated by DCell. To allow these to be easily browsed and tested by others, Ma <i>et al</i>. created a website, <a href="http://d-cell.ucsd.edu/">http://d-cell.ucsd.edu</a>, that allows generation of these hypotheses for any single or pair of yeast genes.</p></div><div class="c-article-section__content"><p>DCell is a pioneer in a new and exciting field: the use of deep learning to discover scientifically interesting patterns in large, complex biological data sets. New methods in this area will explore creative ways of combining data, intuition, knowledge, data visualization, and machine learning. They will explore different mathematical criteria for training networks, different constraints or regularizations to make the networks interpretable, and the use of recent developments such as generative adversarial networks and variational autoencoders<sup><a data-track="click" data-track-action="reference anchor" data-track-label="link" data-test="citation-ref" aria-label="Reference 5" title="Ching, T. et al. bioRxiv Preprint at 
+                  https://www.biorxiv.org/content/early/2018/01/19/142760
+                  
+                 (2018)." href="#ref-CR5" id="ref-link-section-d287152627e421">5</a></sup>.</p></div><div class="c-article-section__content"><p>As more methods are developed, to compare their relative strengths, scientists will need ways to quantify their efficacy at producing scientifically interesting, correct, and complete results. This is a daunting task—these methods ideally should discover currently unrecognized patterns, and thus the researchers applying these methods do not know what the desired results are, or how to compare different outputs.</p></div><div class="c-article-section__content"><p>Although the problems to be solved are challenging, this field has the potential to change how science is conducted and to help researchers realize the promises of big data.</p></div>
+                        </div>
+                    
+
+                    <div class="u-mt-32">
+                        
+    
+
+                        <div id="MagazineFulltextArticleBodySuffix"><section aria-labelledby="Bib1" data-title="References"><div class="c-article-section" id="Bib1-section"><h2 class="c-article-section__title js-section-title js-c-reading-companion-sections-item" id="Bib1">References</h2><div class="c-article-section__content" id="Bib1-content"><div data-container-section="references" data-gtm-vis-recent-on-screen50443292_5280="1915" data-gtm-vis-first-on-screen50443292_5280="1915" data-gtm-vis-total-visible-time50443292_5280="100" data-gtm-vis-has-fired50443292_5280="1"><ol class="c-article-references" data-track-component="outbound reference" data-track-context="references section"><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="1"><p class="c-article-references__text" id="ref-CR1">Zheng, Z. et al. <i>bioRxiv</i> Preprint at <a href="https://www.biorxiv.org/content/early/2017/06/13/140905" data-track="click_references" data-track-action="external reference" data-track-value="external reference" data-track-label="https://www.biorxiv.org/content/early/2017/06/13/140905">https://www.biorxiv.org/content/early/2017/06/13/140905</a> (2017).</p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="2"><p class="c-article-references__text" id="ref-CR2">Costanzo, M. et al. <i>Science</i> <b>353</b>, aaf1420 (2016).</p><p class="c-article-references__links u-hide-print"><a data-track="click_references" rel="nofollow noopener" data-track-label="10.1126/science.aaf1420" data-track-item_id="10.1126/science.aaf1420" data-track-value="article reference" data-track-action="article reference" href="https://doi.org/10.1126%2Fscience.aaf1420" aria-label="Article reference 2" data-doi="10.1126/science.aaf1420">Article</a>&nbsp;
+    &nbsp;
+                </p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="3"><p class="c-article-references__text" id="ref-CR3">Ma, J. et al. <i>Nat. Methods</i> <b>15</b>, 290–298 (2018).</p><p class="c-article-references__links u-hide-print"><a data-track="click_references" rel="nofollow noopener" data-track-label="10.1038/nmeth.4627" data-track-item_id="10.1038/nmeth.4627" data-track-value="article reference" data-track-action="article reference" href="https://doi.org/10.1038%2Fnmeth.4627" aria-label="Article reference 3" data-doi="10.1038/nmeth.4627">Article</a>&nbsp;
+    &nbsp;
+    &nbsp;
+                </p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="4"><p class="c-article-references__text" id="ref-CR4">Funke, J. et al. <i>arXiv</i> Preprint at <a href="https://arxiv.org/abs/1709.02974" data-track="click_references" data-track-action="external reference" data-track-value="external reference" data-track-label="https://arxiv.org/abs/1709.02974">https://arxiv.org/abs/1709.02974</a> (2017).</p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="5"><p class="c-article-references__text" id="ref-CR5">Ching, T. et al. <i>bioRxiv</i> Preprint at <a href="https://www.biorxiv.org/content/early/2018/01/19/142760" data-track="click_references" data-track-action="external reference" data-track-value="external reference" data-track-label="https://www.biorxiv.org/content/early/2018/01/19/142760">https://www.biorxiv.org/content/early/2018/01/19/142760</a> (2018).</p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="6"><p class="c-article-references__text" id="ref-CR6">Ng, A. What artificial intelligence can and can't do right now. <i>Harvard Business Review</i> <a href="https://hbr.org/2016/11/what-artificial-intelligence-can-and-cant-do-right-now" data-track="click_references" data-track-action="external reference" data-track-value="external reference" data-track-label="https://hbr.org/2016/11/what-artificial-intelligence-can-and-cant-do-right-now">https://hbr.org/2016/11/what-artificial-intelligence-can-and-cant-do-right-now</a> (2016).</p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="7"><p class="c-article-references__text" id="ref-CR7">Lipton, Z.C. <i>arXiv</i> Preprint at <a href="https://arxiv.org/abs/1606.03490" data-track="click_references" data-track-action="external reference" data-track-value="external reference" data-track-label="https://arxiv.org/abs/1606.03490">https://arxiv.org/abs/1606.03490</a> (2016).</p></li><li class="c-article-references__item js-c-reading-companion-references-item" data-counter="8"><p class="c-article-references__text" id="ref-CR8">The Gene Ontology Consortium. <i>Nucleic Acids Res.</i> <b>45</b>, D331–D338 (2017).</p></li></ol></div></div></div></section></div><section aria-labelledby="author-information" data-title="Author information"><div class="c-article-section" id="author-information-section"><h2 class="c-article-section__title js-section-title js-c-reading-companion-sections-item" id="author-information">Author information</h2><div class="c-article-section__content" id="author-information-content"><h3 class="c-article__sub-heading" id="affiliations">Authors and Affiliations</h3><ol class="c-article-author-affiliation__list"><li id="Aff1"><p class="c-article-author-affiliation__address">Janelia Research Campus, Howard Hughes Medical Institute, Ashburn, Virginia, USA</p><p class="c-article-author-affiliation__authors-list">Kristin Branson</p></li></ol><div class="u-js-hide u-hide-print" data-test="author-info"></div><h3 class="c-article__sub-heading" id="corresponding-author">Corresponding author</h3><p id="corresponding-author-list">Correspondence to
+                <a id="corresp-c1" aria-label="email Kristin Branson" href="mailto:bransonk@janelia.hhmi.org">Kristin Branson</a>.</p></div></div></section><section data-title="Ethics declarations"><div class="c-article-section" id="ethics-section"><h2 class="c-article-section__title js-section-title js-c-reading-companion-sections-item" id="ethics">Ethics declarations</h2><div class="c-article-section__content" id="ethics-content">
+              
+                <h3 class="c-article__sub-heading">Competing interests</h3>
+                <p>The author declares no competing financial interests.</p>
+              
+            </div></div></section><section data-title="Rights and permissions"></section><section aria-labelledby="article-info" data-title="About this article"></section>
+                    </div>
+
+                    
+                        
+                            
+                        
+                    
+
+                    
+                </div>
+</main>
+<script src="../scripts/papers.js?v=0386576a"></script>
+</body>
+</html>

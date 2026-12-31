@@ -8,6 +8,7 @@ L.-Q. Zhang, K. Branson
 
 ICLR, 2027
 
+- [HTML](https://kristinbranson.github.io/papers/2027-zhang-neurodata-without-boredom-benchmarking-agentic.html)
 - [PDF](https://kristinbranson.github.io/papers/2027-zhang-neurodata-without-boredom-benchmarking-agentic.pdf)
 - [Publication page](https://openreview.net/forum?id=nMfoOlJcm6)
 - [Code](https://github.com/kristinbranson/data-format)
@@ -19,6 +20,7 @@ E. Eyjolfsdottir, K. Branson
 
 ICLR, 2027
 
+- [HTML](https://kristinbranson.github.io/papers/2027-eyjolfsdottir-modeling-fly-social-behavior-with.html)
 - [PDF](https://kristinbranson.github.io/papers/2027-eyjolfsdottir-modeling-fly-social-behavior-with.pdf)
 - [Publication page](https://openreview.net/forum?id=qoFdybfMUk)
 - [Code](https://github.com/kristinbranson/AnimalPoseForecasting)
@@ -30,6 +32,7 @@ L.-Q. Zhang, N. Verma, L. T. Coddington, J. T. Dudman, K. Branson, A. M. Hermund
 
 bioRxiv 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-zhang-inductive-bias-anchors-a-scaling.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-zhang-inductive-bias-anchors-a-scaling.pdf)
 - [Publication page](https://doi.org/10.64898/2026.11.08.765173)
 - [Code](https://github.com/lingqiz/inductive-bias)
@@ -40,6 +43,7 @@ Z. Liu, R. Ye, Y. Sui, L. H. Yoon, A. Otopalik, Y. Yue, K. Branson, J. J. Sun
 
 arXiv 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-liu-controlling-false-discoveries-via-auditing.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-liu-controlling-false-discoveries-via-auditing.pdf)
 - [Publication page](https://arxiv.org/abs/2612.23740)
 
@@ -49,6 +53,7 @@ N. Shettigar, L.-Q. Zhang, J. Teran, L. Schuster, A. Sohn, K. Branson, E. J. Den
 
 bioRxiv 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-shettigar-mus-musculus-mice-self-organize.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-shettigar-mus-musculus-mice-self-organize.pdf)
 - [Publication page](https://doi.org/10.64898/2026.09.02.748903)
 
@@ -58,6 +63,7 @@ K. A. Horstmann, E. Lin, A. A. Robie, J. J. Sun, K. Branson
 
 Conference on Language Modeling (COLM), 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-horstmann-a-case-study-of-evaluating.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-horstmann-a-case-study-of-evaluating.pdf)
 - [Publication page](https://openreview.net/forum?id=dcA00L5IJD)
 - [Code](https://github.com/kaihorstmann/neuro-d2d-eval)
@@ -69,6 +75,7 @@ A. G. Grassick, J. T.-H. Hsu, E. Lin, Z. Liu, M. Whitton, M. Hair, L. Gutierrez,
 
 Workshop on Marine Vision, ECCV 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-grassick-wildfin-an-in-the-wild.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-grassick-wildfin-an-in-the-wild.pdf)
 - [Publication page](https://arxiv.org/abs/2608.21281)
 - [Homepage](https://team-wildfin.github.io/)
@@ -81,6 +88,7 @@ A. Sarkar, E. Lin, Z. Liu, K. Branson, J. J. Sun
 
 NeurIPS, 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-sarkar-agentssl-can-mle-agents-leverage.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-sarkar-agentssl-can-mle-agents-leverage.pdf)
 - [Publication page](https://openreview.net/forum?id=G9vxuLIz7v)
 - [Homepage](https://codiscovery.ai/agentssl/)
@@ -93,6 +101,7 @@ G. M. Rubin, C. Managan, M. Dreher, E. Kim, S. Miller, K. Boone, A. Robie, A. L.
 
 Current Biology 2026
 
+- [HTML](https://kristinbranson.github.io/papers/2026-rubin-networks-of-sexually-dimorphic-neurons.html)
 - [PDF](https://kristinbranson.github.io/papers/2026-rubin-networks-of-sexually-dimorphic-neurons.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2026-rubin-networks-of-sexually-dimorphic-neurons-supplement.pdf)
 - [Publication page](https://doi.org/10.1016/j.cub.2026.08.013)
@@ -105,6 +114,7 @@ H. Chiu, A. A. Robie, K. Branson, T. Vippa, S. Epstein, G. M. Rubin, D. J. Ander
 
 eLife, 2025
 
+- [HTML](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to.html)
 - [PDF](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2025-chiu-cell-type-specific-contributions-to-supplement.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.88598.3)
@@ -116,6 +126,7 @@ J. A. Keller, I. S. Kwak, A. K. Stark, M. Pachitariu, K. Branson, J. T. Dudman
 
 bioRxiv, 2025
 
+- [HTML](https://kristinbranson.github.io/papers/2025-keller-cortical-control-of-innate-behavior.html)
 - [PDF](https://kristinbranson.github.io/papers/2025-keller-cortical-control-of-innate-behavior.pdf)
 - [Publication page](https://doi.org/10.1101/2025.02.12.637930)
 - [Homepage](https://dudlab.notion.site/Cortical-control-of-innate-behavior-from-subcortical-demonstration-18cf348c5ce980e8a412d4efd3486aa2)
@@ -127,6 +138,7 @@ R. Vaxenburg, I. Siwanowicz, J. Merel, A. A. Robie, C. Morrow, G. Novati, Z. Ste
 
 Nature, vol. 643, pp. 1312-1320, 2025
 
+- [HTML](https://kristinbranson.github.io/papers/2025-vaxenburg-whole-body-simulation-of-realistic.html)
 - [PDF](https://kristinbranson.github.io/papers/2025-vaxenburg-whole-body-simulation-of-realistic.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2025-vaxenburg-whole-body-simulation-of-realistic-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/s41586-025-09029-4)
@@ -139,6 +151,7 @@ A. A. Robie, A. L. Taylor, C. E. Schretter, M. Kabra, K. Branson
 
 bioRxiv, 2024
 
+- [HTML](https://kristinbranson.github.io/papers/2024-robie-the-fly-disco-hardware-and.html)
 - [PDF](https://kristinbranson.github.io/papers/2024-robie-the-fly-disco-hardware-and.pdf)
 - [Publication page](https://doi.org/10.1101/2024.11.04.621948)
 - [Code](https://github.com/kristinbranson/FlyDiscoAnalysis)
@@ -151,6 +164,7 @@ C. E. Schretter, T. H. Sten, N. Klapoetke, M. Shao, A. Nern, M. Dreher, D. Bushe
 
 Nature, vol. 637, pp. 646-653, 2024
 
+- [HTML](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using.html)
 - [PDF](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2024-schretter-social-state-alters-vision-using-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/s41586-024-08255-6)
@@ -163,6 +177,7 @@ B. Gorko, I. Siwanowicz, K. Close, C. Christoforou, K. L. Hibbard, M. Kabra, ...
 
 Nature, vol. 628, no. 8008, pp. 596-603, 2024
 
+- [HTML](https://kristinbranson.github.io/papers/2024-gorko-motor-neurons-generate-pose-targeted.html)
 - [PDF](https://kristinbranson.github.io/papers/2024-gorko-motor-neurons-generate-pose-targeted.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2024-gorko-motor-neurons-generate-pose-targeted-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/s41586-024-07222-5)
@@ -173,6 +188,7 @@ M. Isaacson, J. Eliason, A. Nern, E. Rogers, G. Lott, T. Tabachnik, W. Rowell, A
 
 bioRxiv 2023.06.21.546024, 2023
 
+- [HTML](https://kristinbranson.github.io/papers/2023-isaacson-small-field-visual-projection-neurons.html)
 - [PDF](https://kristinbranson.github.io/papers/2023-isaacson-small-field-visual-projection-neurons.pdf)
 - [Publication page](https://doi.org/10.1101/2023.06.21.546024)
 
@@ -182,6 +198,7 @@ J. J. Sun, A. Ulmer, D. Chakraborty, B. Geuther, E. Hayes, H. Jia, V. Kumar, Z. 
 
 ICML, 2023
 
+- [HTML](https://kristinbranson.github.io/papers/2023-sun-the-mabe22-benchmarks-for-representation.html)
 - [PDF](https://kristinbranson.github.io/papers/2023-sun-the-mabe22-benchmarks-for-representation.pdf)
 - [Longer arXiv version](https://kristinbranson.github.io/papers/2023-sun-the-mabe22-benchmarks-for-representation-arxiv.pdf)
 - [Publication page](https://doi.org/10.48550/arXiv.2207.10553)
@@ -195,6 +212,7 @@ J. Z. Guo, B. Sauerbrei, J. Cohen, M. Mischiatti, A. Graves, K. Branson, A. Hant
 
 eLife, vol. 10, p. e65906, 2021
 
+- [HTML](https://kristinbranson.github.io/papers/2021-guo-disrupting-cortico-cerebellar-communication-impairs.html)
 - [PDF](https://kristinbranson.github.io/papers/2021-guo-disrupting-cortico-cerebellar-communication-impairs.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.65906)
 - [Code](https://doi.org/10.5281/zenodo.5140528)
@@ -206,6 +224,7 @@ C. E. Schretter, Y. Aso, M. Dreher, A. A. Robie, M.-J. Dolan, N. Chen, M. Ito, T
 
 eLife, vol. 9, p. e58942, 2020
 
+- [HTML](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry.html)
 - [PDF](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2020-schretter-cell-types-and-neuronal-circuitry-supplement.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.58942)
@@ -217,6 +236,7 @@ D. J. Im, I. S. Kwak, K. Branson
 
 arXiv 2007.12298, 2020
 
+- [HTML](https://kristinbranson.github.io/papers/2020-im-evaluation-metrics-for-behavior-modeling.html)
 - [PDF](https://kristinbranson.github.io/papers/2020-im-evaluation-metrics-for-behavior-modeling.pdf)
 - [Publication page](https://doi.org/10.48550/arXiv.2007.12298)
 
@@ -226,6 +246,7 @@ I. S. Kwak, D. Kriegman, K. Branson
 
 WACV, 2020
 
+- [HTML](https://kristinbranson.github.io/papers/2020-kwak-detecting-the-starting-frame-of.html)
 - [PDF](https://kristinbranson.github.io/papers/2020-kwak-detecting-the-starting-frame-of.pdf)
 - [Longer arXiv version](https://kristinbranson.github.io/papers/2020-kwak-detecting-the-starting-frame-of-arxiv.pdf)
 - [Publication page](https://doi.org/10.1109/WACV45572.2020.9093405)
@@ -238,6 +259,7 @@ B. Sauerbrei, J.-Z. Guo, M. Mischiati, W. Guo, M. Kabra, N. Verma, B. Mensch, K.
 
 Nature, vol. 577, pp. 386-391, 2019
 
+- [HTML](https://kristinbranson.github.io/papers/2019-sauerbrei-cortical-pattern-generation-during-dexterous.html)
 - [PDF](https://kristinbranson.github.io/papers/2019-sauerbrei-cortical-pattern-generation-during-dexterous.pdf)
 - [Publication page](https://doi.org/10.1038/s41586-019-1869-9)
 - [Code](https://github.com/kristinbranson/APT)
@@ -248,6 +270,7 @@ D. J. Im, S. Prakhya, J. Yan, S. Turaga, K. Branson
 
 arXiv 1906.03214, 2019
 
+- [HTML](https://kristinbranson.github.io/papers/2019-im-importance-weighted-adversarial-variational-autoencoders.html)
 - [PDF](https://kristinbranson.github.io/papers/2019-im-importance-weighted-adversarial-variational-autoencoders.pdf)
 - [Publication page](https://doi.org/10.48550/arXiv.1906.03214)
 
@@ -257,6 +280,7 @@ J. M. Ache, S. Namiki, A. Lee, K. Branson, G. M. Card
 
 Nature Neuroscience, vol. 22, no. 7, pp. 1123-1131, 2019
 
+- [HTML](https://kristinbranson.github.io/papers/2019-ache-state-dependent-decoupling-of-sensory.html)
 - [PDF](https://kristinbranson.github.io/papers/2019-ache-state-dependent-decoupling-of-sensory.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2019-ache-state-dependent-decoupling-of-sensory-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/s41593-019-0413-4)
@@ -279,6 +303,7 @@ D. J. Im, H. Ma, G. W. Taylor, K. Branson
 
 ICLR, 2018
 
+- [HTML](https://kristinbranson.github.io/papers/2018-im-quantitatively-evaluating-gans-with-divergences.html)
 - [PDF](https://kristinbranson.github.io/papers/2018-im-quantitatively-evaluating-gans-with-divergences.pdf)
 - [Publication page](https://openreview.net/forum?id=SJQHjzZ0-)
 
@@ -288,6 +313,7 @@ K. McDole, L. Guignard, F. Amat, A. Berger, G. Malandain, L. A. Royer, S. C. Tur
 
 Cell, vol. 175, no. 3, pp. 859-876, 2018
 
+- [HTML](https://kristinbranson.github.io/papers/2018-mcdole-in-toto-imaging-and-reconstruction.html)
 - [PDF](https://kristinbranson.github.io/papers/2018-mcdole-in-toto-imaging-and-reconstruction.pdf)
 - [Supplement: Data S1](https://kristinbranson.github.io/papers/2018-mcdole-in-toto-imaging-and-reconstruction-data-s1.pdf)
 - [Supplement: Data S2](https://kristinbranson.github.io/papers/2018-mcdole-in-toto-imaging-and-reconstruction-data-s2.pdf)
@@ -320,6 +346,7 @@ K. Branson
 
 Nature Methods, vol. 15, no. 4, p. 253, 2018
 
+- [HTML](https://kristinbranson.github.io/papers/2018-branson-a-deep-learning-dive-into.html)
 - [PDF](https://kristinbranson.github.io/papers/2018-branson-a-deep-learning-dive-into.pdf)
 - [Publication page](https://doi.org/10.1038/nmeth.4658)
 
@@ -329,6 +356,7 @@ A. A. Robie, J. Hirokawa, A. W. Edwards, L. A. Umayam, A. Lee, M. L. Phillips, G
 
 Cell, vol. 170, no. 2, pp. 393-406, 2017
 
+- [HTML](https://kristinbranson.github.io/papers/2017-robie-mapping-the-neural-substrates-of.html)
 - [PDF](https://kristinbranson.github.io/papers/2017-robie-mapping-the-neural-substrates-of.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2017-robie-mapping-the-neural-substrates-of-supplement.pdf)
 - [Publication page](https://doi.org/10.1016/j.cell.2017.06.032)
@@ -342,6 +370,7 @@ R. Sen, M. Wu, K. Branson, A. Robie, G. M. Rubin, B. J. Dickson
 
 Current Biology, vol. 27, no. 5, pp. 766-771, 2017
 
+- [HTML](https://kristinbranson.github.io/papers/2017-sen-moonwalker-descending-neurons-mediate-visually.html)
 - [PDF](https://kristinbranson.github.io/papers/2017-sen-moonwalker-descending-neurons-mediate-visually.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2017-sen-moonwalker-descending-neurons-mediate-visually-supplement.pdf)
 - [Publication page](https://doi.org/10.1016/j.cub.2017.02.008)
@@ -352,6 +381,7 @@ A. A. Robie, K. M. Seagraves, S. R. Egnor, K. Branson
 
 Journal of Experimental Biology, vol. 220, no. 1, pp. 25-34, 2017
 
+- [HTML](https://kristinbranson.github.io/papers/2017-robie-machine-vision-methods-for-analyzing.html)
 - [PDF](https://kristinbranson.github.io/papers/2017-robie-machine-vision-methods-for-analyzing.pdf)
 - [Publication page](https://doi.org/10.1242/jeb.142281)
 
@@ -361,6 +391,7 @@ E. Eyjolfsdottir, K. Branson, Y. Yue, P. Perona
 
 International Conference on Learning Representations, 2017
 
+- [HTML](https://kristinbranson.github.io/papers/2017-eyjolfsdottir-learning-recurrent-representations-for-hierarchical.html)
 - [PDF](https://kristinbranson.github.io/papers/2017-eyjolfsdottir-learning-recurrent-representations-for-hierarchical.pdf)
 - [Publication page](https://openreview.net/forum?id=BkLhzHtlg)
 
@@ -370,6 +401,7 @@ D. J. Im, M. Tao, K. Branson
 
 arXiv 1612.04010, 2016
 
+- [HTML](https://kristinbranson.github.io/papers/2016-im-an-empirical-analysis-of-deep.html)
 - [PDF](https://kristinbranson.github.io/papers/2016-im-an-empirical-analysis-of-deep.pdf)
 - [Publication page](https://doi.org/10.48550/arXiv.1612.04010)
 
@@ -379,6 +411,7 @@ S. R. Egnor, K. Branson
 
 Annual Review of Neuroscience, vol. 39, pp. 217-236, 2016
 
+- [HTML](https://kristinbranson.github.io/papers/2016-egnor-computational-analysis-of-behavior.html)
 - [PDF](https://kristinbranson.github.io/papers/2016-egnor-computational-analysis-of-behavior.pdf)
 - [Publication page](https://doi.org/10.1146/annurev-neuro-070815-013845)
 
@@ -388,6 +421,7 @@ J.-Z. Guo, A. R. Graves, W. W. Guo, J. Zheng, A. Lee, J. Rodriguez-Gonzalez, N. 
 
 eLife, vol. 4, p. e10774, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-guo-cortex-commands-the-performance-of.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-guo-cortex-commands-the-performance-of.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.10774)
 - [Code](https://cdn.elifesciences.org/articles/10774/elife-10774-code1-v4.zip)
@@ -398,6 +432,7 @@ K. Branson, J. Freeman
 
 Cell, vol. 163, no. 3, pp. 541-542, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-branson-imaging-the-neural-basis-of.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-branson-imaging-the-neural-basis-of.pdf)
 - [Publication page](https://doi.org/10.1016/j.cell.2015.10.014)
 
@@ -407,6 +442,7 @@ W. C. Lemon, S. R. Pulver, B. Hockendorf, K. McDole, K. Branson, J. Freeman, P. 
 
 Nature Communications, vol. 6, p. 7924, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-lemon-whole-central-nervous-system-functional.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-lemon-whole-central-nervous-system-functional.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2015-lemon-whole-central-nervous-system-functional-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/ncomms8924)
@@ -419,6 +455,7 @@ T. Ohyama, C. M. Schneider-Mizell, R. D. Fetter, J. V. Aleman, R. Franconville, 
 
 Nature, vol. 520, no. 7549, pp. 633-639, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-ohyama-a-multilevel-multimodal-circuit-enhances.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-ohyama-a-multilevel-multimodal-circuit-enhances.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2015-ohyama-a-multilevel-multimodal-circuit-enhances-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/nature14297)
@@ -429,6 +466,7 @@ N. Verma, K. Branson
 
 NIPS, pp. 2584-2592, 2015
 
+- [HTML](https://kristinbranson.github.io/papers/2015-verma-sample-complexity-of-learning-mahalanobis.html)
 - [PDF](https://kristinbranson.github.io/papers/2015-verma-sample-complexity-of-learning-mahalanobis.pdf)
 - [Publication page](https://proceedings.neurips.cc/paper/2015/hash/81c8727c62e800be708dbf37c4695dff-Abstract.html)
 
@@ -450,6 +488,7 @@ K. Branson
 
 Nature Methods, vol. 11, no. 7, pp. 721-723, 2014
 
+- [HTML](https://kristinbranson.github.io/papers/2014-branson-distinguishing-seemingly-indistinguishable-animals-with.html)
 - [PDF](https://kristinbranson.github.io/papers/2014-branson-distinguishing-seemingly-indistinguishable-animals-with.pdf)
 - [Publication page](https://doi.org/10.1038/nmeth.3004)
 
@@ -459,6 +498,7 @@ A. I. Dell, J. A. Bender, K. Branson, I. D. Couzin, G. G. de Polavieja, L. P. No
 
 Trends in Ecology & Evolution, vol. 29, no. 7, pp. 417-428, 2014
 
+- [HTML](https://kristinbranson.github.io/papers/2014-dell-automated-image-based-tracking-and.html)
 - [PDF](https://kristinbranson.github.io/papers/2014-dell-automated-image-based-tracking-and.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2014-dell-automated-image-based-tracking-and-supplement.pdf)
 - [Publication page](https://doi.org/10.1016/j.tree.2014.05.004)
@@ -469,6 +509,7 @@ Y. Aso, D. Sitaraman, T. Ichinose, K. R. Kaun, K. Vogt, G. Belliart-Guerin, P.-Y
 
 eLife, vol. 3, p. e04580, 2014
 
+- [HTML](https://kristinbranson.github.io/papers/2014-aso-mushroom-body-output-neurons-encode.html)
 - [PDF](https://kristinbranson.github.io/papers/2014-aso-mushroom-body-output-neurons-encode.pdf)
 - [Publication page](https://doi.org/10.7554/eLife.04580)
 - [Data](https://splitgal4.janelia.org/)
@@ -479,6 +520,7 @@ F. Amat, W. Lemon, D. P. Mossing, K. McDole, Y. Wan, K. Branson, E. W. Myers, P.
 
 Nature Methods, vol. 11, no. 9, pp. 951-958, 2014
 
+- [HTML](https://kristinbranson.github.io/papers/2014-amat-fast-accurate-reconstruction-of-cell.html)
 - [PDF](https://kristinbranson.github.io/papers/2014-amat-fast-accurate-reconstruction-of-cell.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2014-amat-fast-accurate-reconstruction-of-cell-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/nmeth.3036)
@@ -491,6 +533,7 @@ D. G. Tervo, M. Proskurin, M. Manakov, M. Kabra, A. Vollmer, K. Branson, A. Y. K
 
 Cell, vol. 159, no. 1, pp. 21-32, 2014
 
+- [HTML](https://kristinbranson.github.io/papers/2014-tervo-behavioral-variability-through-stochastic-choice.html)
 - [PDF](https://kristinbranson.github.io/papers/2014-tervo-behavioral-variability-through-stochastic-choice.pdf)
 - [Publication page](https://doi.org/10.1016/j.cell.2014.08.037)
 
@@ -500,6 +543,7 @@ M. Kabra, A. A. Robie, M. Rivera-Alba, S. Branson, K. Branson
 
 Nature Methods, vol. 10, pp. 64-67, 2013
 
+- [HTML](https://kristinbranson.github.io/papers/2013-kabra-jaaba-an-interactive-machine-learning.html)
 - [PDF](https://kristinbranson.github.io/papers/2013-kabra-jaaba-an-interactive-machine-learning.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2013-kabra-jaaba-an-interactive-machine-learning-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/nmeth.2281)
@@ -512,6 +556,7 @@ F. Zabala, P. Polidoro, A. Robie, K. Branson, P. Perona, M. H. Dickinson
 
 Current Biology, vol. 22, no. 14, pp. 1344-1350, 2012
 
+- [HTML](https://kristinbranson.github.io/papers/2012-zabala-a-simple-strategy-for-detecting.html)
 - [PDF](https://kristinbranson.github.io/papers/2012-zabala-a-simple-strategy-for-detecting.pdf)
 - [Publication page](https://doi.org/10.1016/j.cub.2012.05.024)
 - [Homepage](https://projects.peterpolidoro.net/caltech/flyatar/flyatar.htm)
@@ -522,6 +567,7 @@ A. D. Straw, K. Branson, T. R. Neumann, M. H. Dickinson
 
 Journal of The Royal Society Interface, vol. 8, no. 56, pp. 395-409, 2010
 
+- [HTML](https://kristinbranson.github.io/papers/2010-straw-multi-camera-real-time-three.html)
 - [PDF](https://kristinbranson.github.io/papers/2010-straw-multi-camera-real-time-three.pdf)
 - [Publication page](https://doi.org/10.1098/rsif.2010.0230)
 - [Code](https://github.com/strawlab/flydra)
@@ -532,6 +578,7 @@ K. Branson, A. A. Robie, J. Bender, P. Perona, M. Dickinson
 
 Nature Methods, vol. 6, pp. 451-457, 2009
 
+- [HTML](https://kristinbranson.github.io/papers/2009-branson-high-throughput-ethomics-in-large.html)
 - [PDF](https://kristinbranson.github.io/papers/2009-branson-high-throughput-ethomics-in-large.pdf)
 - [Supplement](https://kristinbranson.github.io/papers/2009-branson-high-throughput-ethomics-in-large-supplement.pdf)
 - [Publication page](https://doi.org/10.1038/nmeth.1328)
